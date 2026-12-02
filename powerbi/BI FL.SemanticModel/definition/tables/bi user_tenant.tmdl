@@ -1,0 +1,32 @@
+table 'bi user_tenant'
+	isHidden
+	lineageTag: eaf37156-4ff8-47f0-a9b1-38287c208b06
+
+	column email
+		dataType: string
+		lineageTag: 25dd1062-5ab7-4874-963d-0d8de5e97be2
+		summarizeBy: none
+		sourceColumn: email
+
+		annotation SummarizationSetBy = Automatic
+
+	column tenant_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 619a6a4c-f4c0-4187-b4b5-3afacb3d112e
+		summarizeBy: none
+		sourceColumn: tenant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi user_tenant' = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    bi_user_tenant = Origen{[Schema="bi",Item="user_tenant"]}[Data]
+				in
+				    bi_user_tenant
+
+	annotation PBI_ResultType = Table
+

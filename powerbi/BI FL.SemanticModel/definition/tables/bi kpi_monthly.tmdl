@@ -1,0 +1,231 @@
+table 'bi kpi_monthly'
+	isHidden
+	lineageTag: b88e7cbc-2cff-4489-881d-f846bbdeaae6
+
+	column tenant_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0e2d6fbd-07a2-4478-ab1e-f71741f0dda3
+		summarizeBy: none
+		sourceColumn: tenant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3d243ca1-92e5-452a-b271-c55a939b156e
+		summarizeBy: none
+		sourceColumn: property_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column kpi_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: bfe51e93-f202-4f2b-8de8-553dc67b095c
+		summarizeBy: none
+		sourceColumn: kpi_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column report_currency
+		dataType: string
+		isHidden
+		lineageTag: eb7183ba-2657-4208-b7de-660dcb349ee7
+		summarizeBy: none
+		sourceColumn: report_currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column fx_rate_type_code
+		dataType: string
+		isHidden
+		lineageTag: 14bd4f18-683f-41f4-ab1f-35e1899cc726
+		summarizeBy: none
+		sourceColumn: fx_rate_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column nights_available
+		dataType: int64
+		formatString: 0
+		lineageTag: 7febbcb3-d76c-49d8-8e7e-9977f0a5fa7a
+		summarizeBy: sum
+		sourceColumn: nights_available
+
+		annotation SummarizationSetBy = Automatic
+
+	column nights_occupied
+		dataType: int64
+		formatString: 0
+		lineageTag: 56dc4d09-36ff-4d34-9ae9-c9416ebac4cd
+		summarizeBy: sum
+		sourceColumn: nights_occupied
+
+		annotation SummarizationSetBy = Automatic
+
+	column nights_owner_block
+		dataType: int64
+		formatString: 0
+		lineageTag: 52c5dc0c-bb07-4168-914a-467c7da0deba
+		summarizeBy: sum
+		sourceColumn: nights_owner_block
+
+		annotation SummarizationSetBy = Automatic
+
+	column nights_maintenance_block
+		dataType: int64
+		formatString: 0
+		lineageTag: de8aa098-ec31-4b5f-9505-e955d9e61c82
+		summarizeBy: sum
+		sourceColumn: nights_maintenance_block
+
+		annotation SummarizationSetBy = Automatic
+
+	column nights_out_of_service
+		dataType: int64
+		formatString: 0
+		lineageTag: 4b75e46c-d2e6-41f5-9e10-b54dde6616fc
+		summarizeBy: sum
+		sourceColumn: nights_out_of_service
+
+		annotation SummarizationSetBy = Automatic
+
+	column lodging_revenue
+		dataType: double
+		lineageTag: ae76f6b6-4990-4fec-aa28-3436a2593dd5
+		summarizeBy: sum
+		sourceColumn: lodging_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: 4e7fb5d3-1ba4-4b01-ac97-5b77253b4b1c
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tax_amount
+		dataType: double
+		lineageTag: f4bff335-8d34-40f2-a20f-073681c0dd58
+		summarizeBy: sum
+		sourceColumn: tax_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column commission_amount
+		dataType: double
+		lineageTag: ca3f408d-b4e6-47af-aa64-468a036be34f
+		summarizeBy: sum
+		sourceColumn: commission_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column has_estimated_amounts
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8c6a8e3d-93b8-4cbf-9d4c-9a34c547b2ae
+		summarizeBy: none
+		sourceColumn: has_estimated_amounts
+
+		annotation SummarizationSetBy = Automatic
+
+	column reservations_created
+		dataType: int64
+		formatString: 0
+		lineageTag: d2bf282d-f280-46f5-9dbf-15bbdadaddd7
+		summarizeBy: sum
+		sourceColumn: reservations_created
+
+		annotation SummarizationSetBy = Automatic
+
+	column reservations_cancelled
+		dataType: int64
+		formatString: 0
+		lineageTag: 0bde068b-9638-49cf-8ed2-8994159694a1
+		summarizeBy: sum
+		sourceColumn: reservations_cancelled
+
+		annotation SummarizationSetBy = Automatic
+
+	column completed_stays
+		dataType: int64
+		formatString: 0
+		lineageTag: a807780a-dffd-4a6e-8642-f114fd3577a3
+		summarizeBy: sum
+		sourceColumn: completed_stays
+
+		annotation SummarizationSetBy = Automatic
+
+	column completed_stay_nights
+		dataType: int64
+		formatString: 0
+		lineageTag: 97a1ce95-cc01-45c1-a77b-75007f26927f
+		summarizeBy: sum
+		sourceColumn: completed_stay_nights
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time_days_sum
+		dataType: int64
+		formatString: 0
+		lineageTag: 155cec67-1e63-41cb-a77d-5cf09e0d65cc
+		summarizeBy: sum
+		sourceColumn: lead_time_days_sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time_reservations
+		dataType: int64
+		formatString: 0
+		lineageTag: a79540b5-8d11-4bbd-90d3-8b8ec7597a5b
+		summarizeBy: sum
+		sourceColumn: lead_time_reservations
+
+		annotation SummarizationSetBy = Automatic
+
+	column calc_version
+		dataType: string
+		isHidden
+		lineageTag: 72eb99c8-de5b-4536-8092-84a00302964b
+		summarizeBy: none
+		sourceColumn: calc_version
+
+		annotation SummarizationSetBy = Automatic
+
+	column calculated_at_utc
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 55f60ce4-6407-4f7c-9cc2-cf08ccf779a1
+		summarizeBy: none
+		sourceColumn: calculated_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi kpi_monthly' = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    bi_kpi_monthly = Origen{[Schema="bi",Item="kpi_monthly"]}[Data]
+				in
+				    bi_kpi_monthly
+
+	annotation PBI_ResultType = Table
+

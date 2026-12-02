@@ -1,0 +1,43 @@
+/// Opciones del filtro "Cotización". Siempre el dólar oficial; cambia solo la fecha de la cotización:
+/// la de cada noche (por defecto, el criterio contable) o la de hoy (todo el período al valor actual).
+table Cotización
+	lineageTag: 5b7e2a90-3c14-4f6d-8e21-9a0c4d7f1b01
+
+	column Cotización
+		dataType: string
+		lineageTag: 5b7e2a90-3c14-4f6d-8e21-9a0c4d7f1b02
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cotización]
+		sortByColumn: Orden
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5b7e2a90-3c14-4f6d-8e21-9a0c4d7f1b03
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+	column Código
+		dataType: string
+		isHidden
+		lineageTag: 5b7e2a90-3c14-4f6d-8e21-9a0c4d7f1b04
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Código]
+
+	partition Cotización = calculated
+		mode: import
+		source =
+				DATATABLE (
+					"Cotización", STRING,
+					"Orden", INTEGER,
+					"Código", STRING,
+					{
+						{ "Oficial del día de cada noche", 1, "stay" },
+						{ "Oficial de hoy", 2, "today" }
+					}
+				)
+

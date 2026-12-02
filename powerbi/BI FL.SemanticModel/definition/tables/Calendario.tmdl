@@ -1,0 +1,109 @@
+/// Tabla de fechas del modelo (marcada como tabla de fechas). Cubre años completos desde 3 años antes
+/// hasta 2 años después del año en curso. No lee ninguna tabla de datos a propósito: las tablas de KPIs
+/// se relacionan con el calendario, y si el calendario dependiera de ellas habría una referencia circular.
+/// Si un cliente carga historia de más de 3 años, ampliar _inicio.
+table Calendario
+	lineageTag: d5336bf9-0335-49ce-9871-26e087951775
+	dataCategory: Time
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 6887ee0d-92c1-4051-846c-04152726429d
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Año
+		dataType: int64
+		formatString: 0
+		lineageTag: bf685cfe-1251-4604-a5e3-dd2b39571911
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Año]
+
+	column 'Mes número'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e62d4c84-da54-4877-aa24-21d228728cd7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes número]
+
+	column Mes
+		dataType: string
+		lineageTag: 9db84fb1-ff45-4739-b1a9-10f8d7c876eb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+		sortByColumn: 'Mes número'
+
+	column Año-Mes
+		dataType: string
+		lineageTag: fd1de110-1686-439b-ae96-4ba099d4dde2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Año-Mes]
+
+	column Trimestre
+		dataType: string
+		lineageTag: d74db723-27e0-4446-a1bd-4f109598aeb9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	column 'Día semana número'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 29dbe29f-a823-403a-aeb0-41347621506d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Día semana número]
+
+	column 'Día de la semana'
+		dataType: string
+		lineageTag: 397af8b1-1ac6-40fb-b4c8-c3bcc6ff935b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Día de la semana]
+		sortByColumn: 'Día semana número'
+
+	column 'Inicio de mes'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: e6d92e4b-3cba-4b9d-836f-68aabacbd640
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Inicio de mes]
+
+	column 'Inicio de año'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: e1718359-624a-4f17-859c-18b00c803b84
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Inicio de año]
+
+	partition Calendario = calculated
+		mode: import
+		source =
+				VAR _inicio = DATE ( YEAR ( TODAY () ) - 3, 1, 1 )
+				VAR _fin = DATE ( YEAR ( TODAY () ) + 2, 12, 31 )
+				RETURN
+					ADDCOLUMNS (
+						CALENDAR ( _inicio, _fin ),
+						"Año", YEAR ( [Date] ),
+						"Mes número", MONTH ( [Date] ),
+						"Mes", FORMAT ( [Date], "mmmm" ),
+						"Año-Mes", FORMAT ( [Date], "yyyy-mm" ),
+						"Trimestre", "T" & QUARTER ( [Date] ),
+						"Día semana número", WEEKDAY ( [Date], 2 ),
+						"Día de la semana", FORMAT ( [Date], "dddd" ),
+						"Inicio de mes", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+						"Inicio de año", DATE ( YEAR ( [Date] ), 1, 1 )
+					)
+

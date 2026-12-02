@@ -1,0 +1,37 @@
+@page
+@model FLSolutions.Portal.Pages.Cuenta.IngresarModel
+@{
+    ViewData["Title"] = "Ingresar";
+}
+
+<div class="narrow stack">
+    <h1>Ingresar</h1>
+
+    @if (Model.DevUsers is null)
+    {
+        <p class="card">El ingreso con tu cuenta todavía no está habilitado en este ambiente. Escribinos y te avisamos cuando esté listo.</p>
+    }
+    else
+    {
+        <p class="dev-note">Ingreso de desarrollo: elegí con qué usuario de prueba entrar. Esta pantalla no existe en producción.</p>
+        @if (Model.DevUsers.Count == 0)
+        {
+            <p class="card">No hay usuarios de prueba. Publicá la base con <code>DeployEnvironment=dev</code>.</p>
+        }
+        <ul class="choice-list">
+            @foreach (var user in Model.DevUsers)
+            {
+                <li>
+                    <form method="post">
+                        <input type="hidden" name="userAccountId" value="@user.UserAccountId" />
+                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                        <button type="submit" class="choice">
+                            <strong>@user.DisplayName</strong>
+                            <small>@user.Email</small>
+                        </button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</div>

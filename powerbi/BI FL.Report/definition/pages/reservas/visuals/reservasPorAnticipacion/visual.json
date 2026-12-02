@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "reservasPorAnticipacion",
+  "position": {
+    "x": 380,
+    "y": 1140,
+    "z": 1400,
+    "height": 330,
+    "width": 380,
+    "tabOrder": 26
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi reservation_monthly"
+                    }
+                  },
+                  "Property": "Anticipación"
+                }
+              },
+              "queryRef": "bi reservation_monthly.Anticipación",
+              "nativeQueryRef": "Anticipación",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Reservas (estadías)"
+                }
+              },
+              "queryRef": "Medidas.Reservas (estadías)",
+              "nativeQueryRef": "Reservas (estadías)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "bi reservation_monthly"
+                  }
+                },
+                "Property": "Anticipación"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

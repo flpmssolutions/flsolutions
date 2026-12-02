@@ -1,0 +1,11 @@
+﻿@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="narrow stack">
+    <h1>Algo salió mal</h1>
+    <p class="card">No pudimos completar lo que pediste. No se perdió ningún dato. Probá de nuevo en un momento y, si se repite, escribinos con este código: <code>@Model.RequestId</code></p>
+    <p><a class="btn btn-secondary" href="/">Volver al inicio</a></p>
+</div>

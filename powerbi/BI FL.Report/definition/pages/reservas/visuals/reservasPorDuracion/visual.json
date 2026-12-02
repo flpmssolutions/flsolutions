@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "reservasPorDuracion",
+  "position": {
+    "x": 380,
+    "y": 260,
+    "z": 1200,
+    "height": 330,
+    "width": 380,
+    "tabOrder": 14
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi reservation_monthly"
+                    }
+                  },
+                  "Property": "Duración"
+                }
+              },
+              "queryRef": "bi reservation_monthly.Duración",
+              "nativeQueryRef": "Duración",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Reservas (estadías)"
+                }
+              },
+              "queryRef": "Medidas.Reservas (estadías)",
+              "nativeQueryRef": "Reservas (estadías)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "bi reservation_monthly"
+                  }
+                },
+                "Property": "Duración"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

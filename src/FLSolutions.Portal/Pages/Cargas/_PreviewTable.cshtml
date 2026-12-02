@@ -1,0 +1,45 @@
+@model FLSolutions.Core.Imports.MappingPreview
+@using FLSolutions.Core.Imports
+@{
+    string StatusName(string? code) => KnownValues.Statuses.FirstOrDefault(s => s.Code == code).Name ?? "Sin traducir";
+    var errorRows = Model.Errors.Select(e => e.SourceRowNumber).ToHashSet();
+}
+
+<div class="table-wrap">
+    <table class="preview">
+        <caption class="muted small">Primeras @Model.Rows.Count filas, tal como las vamos a leer</caption>
+        <thead>
+            <tr>
+                <th scope="col">Fila</th>
+                <th scope="col">N° de reserva</th>
+                <th scope="col">Unidad</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Check-in</th>
+                <th scope="col">Check-out</th>
+                <th scope="col">Canal</th>
+                <th scope="col" class="num">Total</th>
+                <th scope="col" class="num">Alojamiento</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr class="@(errorRows.Contains(row.SourceRowNumber) ? "has-error" : "")">
+                    <td>@row.SourceRowNumber</td>
+                    <td>@(row.SourceReservationId ?? "—")</td>
+                    <td>@(row.SourceUnitRef ?? "—")</td>
+                    <td>@StatusName(row.StatusCode)</td>
+                    <td>@Display.Date(row.CheckIn)</td>
+                    <td>@Display.Date(row.CheckOut)</td>
+                    <td>@row.SourceSystemCode</td>
+                    <td class="num">@row.Currency @Display.Amount(row.TotalAmount)</td>
+                    <td class="num">@Display.Amount(row.LodgingAmount)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (Model.Errors.Count > 0)
+{
+    <p class="muted small">Las filas marcadas tienen fechas o montos que no pudimos leer con este formato. Si son muchas, revisá el formato de fecha y el separador decimal.</p>
+}

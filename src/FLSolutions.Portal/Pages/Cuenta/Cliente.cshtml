@@ -1,0 +1,31 @@
+@page
+@model FLSolutions.Portal.Pages.Cuenta.ClienteModel
+@{
+    ViewData["Title"] = "Elegir cliente";
+}
+
+<div class="narrow stack">
+    <h1>¿Con qué cliente querés trabajar?</h1>
+
+    @if (Model.Tenants.Count == 0)
+    {
+        <p class="card">Tu usuario no tiene acceso activo a ningún cliente. Pedile a un administrador de tu cuenta que te vuelva a habilitar, o escribinos.</p>
+    }
+    else
+    {
+        <ul class="choice-list">
+            @foreach (var tenant in Model.Tenants)
+            {
+                <li>
+                    <form method="post">
+                        <input type="hidden" name="tenantId" value="@tenant.TenantId" />
+                        <button type="submit" class="choice" aria-current="@(tenant.TenantId == Model.CurrentTenantId ? "true" : "false")">
+                            <strong>@tenant.TenantName</strong>
+                            <small>@tenant.RoleName@(tenant.TenantId == Model.CurrentTenantId ? " · en uso ahora" : "")@(tenant.IsSuspended ? " · suscripción suspendida" : "")</small>
+                        </button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</div>

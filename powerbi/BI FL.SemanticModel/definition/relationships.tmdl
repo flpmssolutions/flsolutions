@@ -1,0 +1,52 @@
+relationship 3f2a1c10-0001-4a00-9000-000000000001
+	fromColumn: 'bi kpi_daily'.kpi_date
+	toColumn: Calendario.Fecha
+
+relationship 3f2a1c10-0002-4a00-9000-000000000002
+	fromColumn: 'bi kpi_channel_daily'.kpi_date
+	toColumn: Calendario.Fecha
+
+relationship 3f2a1c10-0003-4a00-9000-000000000003
+	fromColumn: 'bi kpi_monthly'.kpi_month
+	toColumn: Calendario.Fecha
+
+relationship 3f2a1c10-0004-4a00-9000-000000000004
+	fromColumn: 'bi kpi_channel_monthly'.kpi_month
+	toColumn: Calendario.Fecha
+
+relationship 3f2a1c10-0005-4a00-9000-000000000005
+	fromColumn: 'bi guest_mix'.period_start
+	toColumn: Calendario.Fecha
+
+relationship 3f2a1c10-0011-4a00-9000-000000000011
+	fromColumn: 'bi kpi_daily'.property_id
+	toColumn: 'bi property'.property_id
+
+relationship 3f2a1c10-0012-4a00-9000-000000000012
+	fromColumn: 'bi kpi_channel_daily'.property_id
+	toColumn: 'bi property'.property_id
+
+relationship 3f2a1c10-0013-4a00-9000-000000000013
+	fromColumn: 'bi kpi_monthly'.property_id
+	toColumn: 'bi property'.property_id
+
+relationship 3f2a1c10-0014-4a00-9000-000000000014
+	fromColumn: 'bi kpi_channel_monthly'.property_id
+	toColumn: 'bi property'.property_id
+
+relationship 3f2a1c10-0015-4a00-9000-000000000015
+	fromColumn: 'bi guest_mix'.property_id
+	toColumn: 'bi property'.property_id
+
+relationship 3f2a1c10-0016-4a00-9000-000000000016
+	fromColumn: 'bi unit'.property_id
+	toColumn: 'bi property'.property_id
+
+relationship 3f2a1c10-0006-4a00-9000-000000000006
+	fromColumn: 'bi reservation_monthly'.check_in_month
+	toColumn: Calendario.Fecha
+
+relationship 3f2a1c10-0017-4a00-9000-000000000017
+	fromColumn: 'bi reservation_monthly'.property_id
+	toColumn: 'bi property'.property_id
+

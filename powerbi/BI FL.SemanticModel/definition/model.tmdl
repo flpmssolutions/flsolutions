@@ -1,0 +1,35 @@
+model Model
+	culture: es-AR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: es-AR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Servidor","BaseDatos","bi kpi_daily","bi kpi_channel_daily","bi kpi_channel_monthly","bi fx_rate_daily","bi user_tenant","bi unit","bi property","bi guest_mix","bi reservation_monthly","bi kpi_monthly","bi report_currency"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Medidas
+ref table Calendario
+ref table 'bi property'
+ref table 'bi unit'
+ref table 'bi kpi_daily'
+ref table 'bi kpi_channel_daily'
+ref table 'bi kpi_monthly'
+ref table 'bi kpi_channel_monthly'
+ref table 'bi guest_mix'
+ref table 'bi reservation_monthly'
+ref table 'bi fx_rate_daily'
+ref table 'bi user_tenant'
+ref table 'bi report_currency'
+ref table Cotización
+
+ref role Cliente
+
+ref cultureInfo es-AR
+

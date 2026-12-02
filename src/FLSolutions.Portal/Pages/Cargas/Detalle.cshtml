@@ -1,0 +1,155 @@
+@page "{id:int}"
+@model FLSolutions.Portal.Pages.Cargas.DetalleModel
+@using FLSolutions.Core.Imports
+@{
+    var upload = Model.Upload;
+    ViewData["Title"] = upload.FileName;
+    ViewData["Section"] = "cargas";
+    var errorsByRow = Model.Errors.GroupBy(e => e.SourceRowNumber).ToList();
+}
+
+@section Head {
+    @if (upload.IsProcessing)
+    {
+        <meta http-equiv="refresh" content="@DetalleModel.RefreshSeconds" />
+    }
+}
+
+<div class="page-head">
+    <div>
+        <p class="small"><a asp-page="Index">← Cargas</a></p>
+        <h1>@upload.FileName</h1>
+        <p class="small">Subida el @Display.DateTime(upload.CreatedAtUtc) por @upload.UploadedByEmail · @upload.SourceName@(upload.MappingName is null ? "" : $" · formato «{upload.MappingName}» v{upload.MappingVersionNumber}")</p>
+    </div>
+    <span class="tag status-@upload.UiGroup">@upload.GroupName</span>
+</div>
+
+@switch (upload.StatusCode)
+{
+    case UploadStatus.RequiresMapping:
+        <section class="card stack">
+            <h2>Falta definir el formato</h2>
+            @if (Model.Tenant.IsAdmin)
+            {
+                <p>Es la primera vez que se sube un archivo con estas columnas. Indicanos qué es cada una y queda guardado para las próximas cargas.</p>
+                <div class="form-actions">
+                    <a class="btn btn-primary" asp-page="Mapeo" asp-route-id="@upload.UploadId">Definir el formato</a>
+                </div>
+            }
+            else
+            {
+                <p>Es un formato nuevo. Un administrador de tu cuenta tiene que definirlo; cuando lo haga, vas a poder confirmar la carga desde esta página.</p>
+            }
+        </section>
+        break;
+
+    case UploadStatus.RequiresConfirmation:
+        <section class="card stack">
+            <h2>Lista para confirmar</h2>
+            <p>Revisá la vista previa y confirmá para que la procesemos.</p>
+            <div class="form-actions">
+                <a class="btn btn-primary" asp-page="Confirmar" asp-route-id="@upload.UploadId">Revisar y confirmar</a>
+            </div>
+        </section>
+        break;
+
+    case UploadStatus.Validating or UploadStatus.ReadyToImport or UploadStatus.Processing:
+        <section class="card stack" role="status">
+            <h2>Procesando…</h2>
+            <p>Estamos revisando e importando las reservas. Esta página se actualiza sola.</p>
+        </section>
+        break;
+
+    case UploadStatus.Completed or UploadStatus.CompletedWithWarnings:
+        <section class="card stack">
+            <h2>@(upload.StatusCode == UploadStatus.Completed ? "Carga completada" : "Carga completada con observaciones")</h2>
+            <p>Los indicadores del <a asp-page="/Index">inicio</a> ya incluyen estos datos. El tablero completo los muestra después de su próxima actualización.</p>
+        </section>
+        break;
+
+    case UploadStatus.Failed:
+        <section class="card stack">
+            <h2>No pudimos procesar la carga</h2>
+            @if (upload.ErrorMessage is not null)
+            {
+                <p>@upload.ErrorMessage</p>
+                @if (upload.ErrorSuggestedAction is not null)
+                {
+                    <p class="muted">@upload.ErrorSuggestedAction</p>
+                }
+            }
+            else if (Model.Errors.Count > 0)
+            {
+                <p>Ninguna fila se pudo importar. Revisá los errores de abajo, corregí el archivo y volvé a subirlo.</p>
+            }
+            <div class="form-actions">
+                <a class="btn btn-secondary" asp-page="Index">Subir otro archivo</a>
+            </div>
+        </section>
+        break;
+
+    case UploadStatus.Cancelled:
+        <section class="card"><p>Esta carga se canceló. No se procesó nada.</p></section>
+        break;
+}
+
+@if (upload.RowsRead is not null && !upload.CanCancel)
+{
+    <section class="stack">
+        <div class="section-head"><h2>Resumen</h2></div>
+        <div class="kpi-grid">
+            <div class="card kpi"><span class="kpi-label">Filas leídas</span><span class="kpi-value">@Display.Count(upload.RowsRead)</span></div>
+            <div class="card kpi"><span class="kpi-label">Reservas importadas</span><span class="kpi-value">@Display.Count(upload.RowsAccepted)</span></div>
+            <div class="card kpi"><span class="kpi-label">Filas con errores</span><span class="kpi-value">@Display.Count(upload.RowsRejected ?? 0)</span></div>
+            <div class="card kpi"><span class="kpi-label">Repetidas en el archivo</span><span class="kpi-value">@Display.Count(upload.RowsDuplicated ?? 0)</span></div>
+        </div>
+    </section>
+}
+
+@if (errorsByRow.Count > 0)
+{
+    <section class="stack">
+        <div class="section-head">
+            <h2>Filas con errores</h2>
+            <span class="muted">El número de fila es el que ves al abrir tu archivo. Corregí esas filas y volvé a subirlo: lo que ya entró no se duplica.</span>
+        </div>
+        <ul class="rows">
+            @foreach (var row in errorsByRow)
+            {
+                <li class="row">
+                    <div class="row-main">
+                        <span class="row-title">Fila @row.Key</span>
+                        @foreach (var error in row)
+                        {
+                            <span>
+                                @if (error.ColumnName is not null) { <strong>@DetalleModel.ColumnLabel(error.ColumnName):</strong> }
+                                @error.Message
+                            </span>
+                            @if (error.SuggestedAction is not null)
+                            {
+                                <span class="muted small">
+                                    @error.SuggestedAction
+                                    @if (error.ErrorCode == "unknown_unit" && Model.Tenant.IsAdmin)
+                                    {
+                                        <a asp-page="/Configuracion/Index">Ir a propiedades y anuncios</a>
+                                    }
+                                </span>
+                            }
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+        @if (Model.Errors.Count >= 1000)
+        {
+            <p class="muted small">Se muestran los primeros 1000 errores.</p>
+        }
+    </section>
+}
+
+@if (Model.CanCancelHere)
+{
+    <form method="post" asp-page-handler="Cancel">
+        <button type="submit" class="btn btn-quiet">Cancelar esta carga</button>
+    </form>
+}

@@ -1,0 +1,29 @@
+@page
+@using FLSolutions.Core.Glossary
+@{
+    ViewData["Title"] = "Indicadores";
+    ViewData["Section"] = "glosario";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Qué significa cada indicador</h1>
+        <p>Cómo se calcula cada número del portal y del tablero, con un ejemplo.</p>
+    </div>
+</div>
+
+<div class="glossary">
+    @foreach (var entry in KpiGlossary.Entries)
+    {
+        <article class="card" id="@entry.Id">
+            <h2>@entry.Name</h2>
+            <p>@entry.WhatItMeans</p>
+            <p class="formula">@entry.Formula</p>
+            <p class="example"><strong>Ejemplo:</strong> @entry.Example</p>
+            @if (entry.Note is not null)
+            {
+                <p class="note">@entry.Note</p>
+            }
+        </article>
+    }
+</div>

@@ -1,0 +1,47 @@
+/// Monedas de reporte del cliente (Moneda 1 = por defecto, Moneda 2). Alimenta el filtro "Moneda".
+/// No se relaciona con otras tablas: las medidas leen el slot elegido y usan las columnas _1 o _2.
+table 'bi report_currency'
+	lineageTag: 0d3c8f2e-6a41-4b7e-9c55-2f1e8a7b9c01
+
+	column tenant_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0d3c8f2e-6a41-4b7e-9c55-2f1e8a7b9c02
+		summarizeBy: none
+		sourceColumn: tenant_id
+
+	column currency_slot
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0d3c8f2e-6a41-4b7e-9c55-2f1e8a7b9c03
+		summarizeBy: none
+		sourceColumn: currency_slot
+
+	column currency_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0d3c8f2e-6a41-4b7e-9c55-2f1e8a7b9c04
+		summarizeBy: none
+		sourceColumn: currency_sort
+
+	column Moneda
+		dataType: string
+		lineageTag: 0d3c8f2e-6a41-4b7e-9c55-2f1e8a7b9c05
+		summarizeBy: none
+		sourceColumn: currency_code
+		sortByColumn: currency_sort
+
+	partition 'bi report_currency' = m
+		mode: import
+		source =
+				let
+					Origen = Sql.Database(Servidor, BaseDatos),
+					bi_report_currency = Origen{[Schema="bi",Item="report_currency"]}[Data]
+				in
+					bi_report_currency
+
+	annotation PBI_ResultType = Table
+

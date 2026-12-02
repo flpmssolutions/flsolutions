@@ -1,0 +1,12 @@
+/// Servidor de SQL Server. En dev: localhost\SQLEXPRESS. En prod: el servidor de Azure SQL.
+expression Servidor = "localhost\SQLEXPRESS" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0d5c8702-1d87-4386-a812-33f1ee436e9d
+
+	annotation PBI_ResultType = Text
+
+/// Base de datos de la plataforma.
+expression BaseDatos = "FLSolutions" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 9b1724a1-28bc-4690-9b5c-9b4f244600e4
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "kpi1003",
+  "position": {
+    "x": 549.52502623181533,
+    "y": 20.264480359958483,
+    "z": 1003,
+    "height": 97.746317030387985,
+    "width": 190.72452103490338,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Ingreso neto (canal)"
+                }
+              },
+              "queryRef": "Medidas.Ingreso neto (canal)",
+              "nativeQueryRef": "Ingreso neto (canal)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

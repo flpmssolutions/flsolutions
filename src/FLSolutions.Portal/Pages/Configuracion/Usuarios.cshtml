@@ -1,0 +1,75 @@
+@page
+@model FLSolutions.Portal.Pages.Configuracion.UsuariosModel
+@{
+    ViewData["Title"] = "Usuarios";
+    ViewData["Section"] = "usuarios";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Usuarios</h1>
+        <p>Quiénes pueden entrar a esta cuenta y qué puede hacer cada uno.</p>
+    </div>
+</div>
+
+<ul class="rows">
+    @foreach (var member in Model.Members)
+    {
+        <li class="row @(member.IsActive ? "" : "inactive")">
+            <div class="row-main">
+                <span class="row-title">@(member.DisplayName ?? member.Email)@(member.UserAccountId == Model.CurrentUserId ? " (vos)" : "")</span>
+                <span class="muted small">@member.Email</span>
+            </div>
+            @if (!member.IsActive)
+            {
+                <span class="tag">Deshabilitado</span>
+            }
+            else if (member.IsPending)
+            {
+                <span class="tag pending">Invitación pendiente</span>
+            }
+            <form method="post" asp-page-handler="Role" class="inline-form">
+                <input type="hidden" name="userAccountId" value="@member.UserAccountId" />
+                <div class="field">
+                    <label for="role-@member.UserAccountId">Rol</label>
+                    <select id="role-@member.UserAccountId" name="roleCode">
+                        <option value="admin" selected="@member.IsAdmin">Administrador</option>
+                        <option value="member" selected="@(!member.IsAdmin)">Miembro</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-secondary">Cambiar</button>
+            </form>
+            <form method="post" asp-page-handler="Status">
+                <input type="hidden" name="userAccountId" value="@member.UserAccountId" />
+                <input type="hidden" name="active" value="@(member.IsActive ? "false" : "true")" />
+                <button type="submit" class="btn btn-quiet">@(member.IsActive ? "Deshabilitar" : "Habilitar")</button>
+            </form>
+        </li>
+    }
+</ul>
+
+<section class="card stack">
+    <h2>Invitar a alguien</h2>
+    <form method="post" asp-page-handler="Invite" class="form-grid">
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" maxlength="320" required />
+        </div>
+        <div class="field">
+            <label for="displayName">Nombre (opcional)</label>
+            <input type="text" id="displayName" name="displayName" maxlength="200" />
+        </div>
+        <div class="field">
+            <label for="roleCode">Rol</label>
+            <select id="roleCode" name="roleCode" required>
+                <option value="member">Miembro</option>
+                <option value="admin">Administrador</option>
+            </select>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Invitar</button>
+        </div>
+    </form>
+    <p class="hint"><strong>Administrador:</strong> puede todo en la cuenta (propiedades, usuarios, formatos de archivo y cargas). <strong>Miembro:</strong> ve los indicadores y el tablero, y sube archivos con formatos ya aprobados.</p>
+    <p class="hint">La persona va a ver los datos de esta cuenta también en el tablero de Power BI, con el mismo email.</p>
+</section>

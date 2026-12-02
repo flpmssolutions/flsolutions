@@ -1,0 +1,202 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1182.8387724877996,
+            "y": 500.87523385801433
+          },
+          "nodeIndex": "Medidas",
+          "nodeLineageTag": "be73069a-ff42-49c8-b4f1-3c809b2ab4d3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1466.8387724877996,
+            "y": 526.87523385801433
+          },
+          "nodeIndex": "bi fx_rate_daily",
+          "nodeLineageTag": "66dc73bf-33c9-46c7-a64d-79ab06284d3f",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 882.11602128613777,
+            "y": 225.69698881828685
+          },
+          "nodeIndex": "bi guest_mix",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 677.5050752759231
+          },
+          "nodeIndex": "bi kpi_channel_daily",
+          "nodeLineageTag": "42492f05-9866-4a57-a60c-67aa7d26359d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 96.4441932196504,
+            "y": 327.31392669262311
+          },
+          "nodeIndex": "bi kpi_channel_monthly",
+          "nodeLineageTag": "713f34f2-b6c0-4c0f-9198-dfb7ae965d42",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 421.94491300951074,
+            "y": -50
+          },
+          "nodeIndex": "bi kpi_daily",
+          "nodeLineageTag": "5deaa31f-0c0b-49df-9884-6b21ab79a0bb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 664.73448654437163,
+            "y": 920.3848937105837
+          },
+          "nodeIndex": "bi kpi_monthly",
+          "nodeLineageTag": "b88e7cbc-2cff-4489-881d-f846bbdeaae6",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 380.61454906835024,
+            "y": 650.27099892132117
+          },
+          "nodeIndex": "bi property",
+          "nodeLineageTag": "e0013a9b-0a69-4588-a8c8-caaf01e4dbf1",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 948.83877248779982,
+            "y": 571.87646587011091
+          },
+          "nodeIndex": "bi reservation_monthly",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 153.20935250614173,
+            "y": 1027.7504677160287
+          },
+          "nodeIndex": "bi unit",
+          "nodeLineageTag": "f00f0541-da88-4fbd-a5cc-ab667b1912ba",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1750.8387724877996,
+            "y": 586.87523385801433
+          },
+          "nodeIndex": "bi user_tenant",
+          "nodeLineageTag": "eaf37156-4ff8-47f0-a9b1-38287c208b06",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 509.76643109615043,
+            "y": 300.17761604417183
+          },
+          "nodeIndex": "Calendario",
+          "nodeLineageTag": "d5336bf9-0335-49ce-9871-26e087951775",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1984.8387724877996,
+            "y": 562.87523385801433
+          },
+          "nodeIndex": "bi report_currency",
+          "nodeLineageTag": "0d3c8f2e-6a41-4b7e-9c55-2f1e8a7b9c01",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2268.8387724877994,
+            "y": 574.87523385801433
+          },
+          "nodeIndex": "Cotización",
+          "nodeLineageTag": "5b7e2a90-3c14-4f6d-8e21-9a0c4d7f1b01",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

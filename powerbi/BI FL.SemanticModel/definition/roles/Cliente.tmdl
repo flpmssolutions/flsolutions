@@ -1,0 +1,28 @@
+/// RLS de Power BI (CLAUDE.md, regla 5): cada usuario ve solo los tenants donde tiene membresía activa,
+/// según bi.user_tenant (email -> tenant_id) y USERPRINCIPALNAME(). Probar con dos usuarios de
+/// tenants distintos en cada publicación ("Ver como" y login real).
+role Cliente
+	modelPermission: read
+
+	tablePermission 'bi user_tenant' = 'bi user_tenant'[email] = USERPRINCIPALNAME ()
+
+	tablePermission 'bi property' = 'bi property'[tenant_id] IN CALCULATETABLE ( VALUES ( 'bi user_tenant'[tenant_id] ), 'bi user_tenant'[email] = USERPRINCIPALNAME () )
+
+	tablePermission 'bi unit' = 'bi unit'[tenant_id] IN CALCULATETABLE ( VALUES ( 'bi user_tenant'[tenant_id] ), 'bi user_tenant'[email] = USERPRINCIPALNAME () )
+
+	tablePermission 'bi kpi_daily' = 'bi kpi_daily'[tenant_id] IN CALCULATETABLE ( VALUES ( 'bi user_tenant'[tenant_id] ), 'bi user_tenant'[email] = USERPRINCIPALNAME () )
+
+	tablePermission 'bi kpi_monthly' = 'bi kpi_monthly'[tenant_id] IN CALCULATETABLE ( VALUES ( 'bi user_tenant'[tenant_id] ), 'bi user_tenant'[email] = USERPRINCIPALNAME () )
+
+	tablePermission 'bi kpi_channel_daily' = 'bi kpi_channel_daily'[tenant_id] IN CALCULATETABLE ( VALUES ( 'bi user_tenant'[tenant_id] ), 'bi user_tenant'[email] = USERPRINCIPALNAME () )
+
+	tablePermission 'bi kpi_channel_monthly' = 'bi kpi_channel_monthly'[tenant_id] IN CALCULATETABLE ( VALUES ( 'bi user_tenant'[tenant_id] ), 'bi user_tenant'[email] = USERPRINCIPALNAME () )
+
+	tablePermission 'bi guest_mix' = 'bi guest_mix'[tenant_id] IN CALCULATETABLE ( VALUES ( 'bi user_tenant'[tenant_id] ), 'bi user_tenant'[email] = USERPRINCIPALNAME () )
+
+	tablePermission 'bi reservation_monthly' = 'bi reservation_monthly'[tenant_id] IN CALCULATETABLE ( VALUES ( 'bi user_tenant'[tenant_id] ), 'bi user_tenant'[email] = USERPRINCIPALNAME () )
+
+	tablePermission 'bi report_currency' = 'bi report_currency'[tenant_id] IN CALCULATETABLE ( VALUES ( 'bi user_tenant'[tenant_id] ), 'bi user_tenant'[email] = USERPRINCIPALNAME () )
+
+	annotation PBI_Id = 86dc92ceeef9460aaafba2ef1a9c3447
+

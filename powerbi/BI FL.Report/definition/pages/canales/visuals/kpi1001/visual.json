@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "kpi1001",
+  "position": {
+    "x": 209.79697313839372,
+    "y": 20.264480359958483,
+    "z": 1001,
+    "height": 97.746317030387985,
+    "width": 159.73178636673157,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "ADR por canal"
+                }
+              },
+              "queryRef": "Medidas.ADR por canal",
+              "nativeQueryRef": "ADR por canal"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

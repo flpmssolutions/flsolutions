@@ -1,0 +1,64 @@
+@page
+@model PreferenciasModel
+@using FLSolutions.Core.Config
+@{
+    ViewData["Title"] = "Preferencias";
+    ViewData["Section"] = "preferencias";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Preferencias</h1>
+    </div>
+</div>
+
+<section class="card stack">
+    <h2>Resumen por mail</h2>
+    <p class="muted">Un resumen corto de cómo vienen tus alojamientos. Todavía no lo estamos enviando; guardamos tu elección para cuando esté listo.</p>
+    <form method="post" asp-page-handler="Summary" class="inline-form">
+        <div class="field">
+            <label for="summaryFrequency">¿Cada cuánto lo querés?</label>
+            <select id="summaryFrequency" name="summaryFrequency">
+                @foreach (var option in PreferencesService.Frequencies)
+                {
+                    <option value="@option.Code" selected="@(option.Code == Model.Preferences.SummaryFrequency)">@option.Name</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </form>
+</section>
+
+<section class="card stack">
+    <h2>Monedas de la cuenta</h2>
+    <p class="muted">La Moneda 1 es en la que ves los montos al abrir el inicio y el tablero. La Moneda 2 es la alternativa que podés elegir en el tablero. La conversión usa el dólar oficial.</p>
+    @if (Model.Tenant.IsAdmin)
+    {
+        <form method="post" asp-page-handler="Currencies" class="inline-form">
+            <div class="field">
+                <label for="currency1">Moneda 1</label>
+                <select id="currency1" name="currency1">
+                    @foreach (var currency in ConfigCatalog.Currencies)
+                    {
+                        <option value="@currency.Code" selected="@(currency.Code == Model.Tenant.ReportCurrency1)">@currency.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="currency2">Moneda 2</label>
+                <select id="currency2" name="currency2">
+                    @foreach (var currency in ConfigCatalog.Currencies)
+                    {
+                        <option value="@currency.Code" selected="@(currency.Code == Model.Tenant.ReportCurrency2)">@currency.Name</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </form>
+    }
+    else
+    {
+        <p class="locked">Moneda 1: @Model.Tenant.ReportCurrency1 · Moneda 2: @Model.Tenant.ReportCurrency2</p>
+        <p class="hint">Solo un administrador de la cuenta puede cambiarlas.</p>
+    }
+</section>

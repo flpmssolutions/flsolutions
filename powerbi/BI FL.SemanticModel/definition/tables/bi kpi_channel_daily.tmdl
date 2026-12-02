@@ -1,0 +1,213 @@
+table 'bi kpi_channel_daily'
+	lineageTag: 42492f05-9866-4a57-a60c-67aa7d26359d
+
+	column tenant_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0550bdda-516a-4f2f-af12-b3ddbe8fd727
+		summarizeBy: none
+		sourceColumn: tenant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1f7107b5-9b23-40a9-94b0-21cc062b6ea0
+		summarizeBy: none
+		sourceColumn: property_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_system_code
+		dataType: string
+		lineageTag: d034df3a-3b41-4866-9820-ee4f9d7a004e
+		summarizeBy: none
+		sourceColumn: source_system_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column kpi_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7eee3246-43e3-4212-a264-2ac4eb44d26c
+		summarizeBy: none
+		sourceColumn: kpi_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column report_currency
+		dataType: string
+		isHidden
+		lineageTag: 8fbacdb5-0e5f-4def-bcc8-9a075b805109
+		summarizeBy: none
+		sourceColumn: report_currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column fx_rate_type_code
+		dataType: string
+		isHidden
+		lineageTag: 80bde3ee-c965-4a84-9945-636752b4d3a9
+		summarizeBy: none
+		sourceColumn: fx_rate_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column reservations_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 5cc2421f-2ae9-4f78-857d-9f82c21bdbeb
+		summarizeBy: sum
+		sourceColumn: reservations_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column nights_sold
+		dataType: int64
+		formatString: 0
+		lineageTag: 1a401d40-39cc-470d-aafc-aa01dc4acdcc
+		summarizeBy: sum
+		sourceColumn: nights_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column lodging_revenue
+		dataType: double
+		lineageTag: a0e4f03d-8810-44a1-b787-bf233e43e556
+		summarizeBy: sum
+		sourceColumn: lodging_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column commission_amount
+		dataType: double
+		lineageTag: 1f316aad-06b7-4dc2-ae7f-cd8e126e6846
+		summarizeBy: sum
+		sourceColumn: commission_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column has_estimated_amounts
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b91eb355-1344-4979-8eb3-095d63b860f8
+		summarizeBy: none
+		sourceColumn: has_estimated_amounts
+
+		annotation SummarizationSetBy = Automatic
+
+	column calc_version
+		dataType: string
+		isHidden
+		lineageTag: 66127e80-de90-47f4-9859-650ad2afd591
+		summarizeBy: none
+		sourceColumn: calc_version
+
+		annotation SummarizationSetBy = Automatic
+
+	column calculated_at_utc
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 0bc5b4db-4b1e-467a-8de1-77d0002e80a1
+		summarizeBy: none
+		sourceColumn: calculated_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column Canal
+		dataType: string
+		lineageTag: 7d5acac6-3712-4fcd-98b9-f843ee19724a
+		summarizeBy: none
+		sourceColumn: channel_name
+
+	column currency_1
+		dataType: string
+		isHidden
+		lineageTag: 0b3d95b3-5a84-4eab-b2e5-4a451d1c2dc9
+		summarizeBy: none
+		sourceColumn: currency_1
+
+	column currency_2
+		dataType: string
+		isHidden
+		lineageTag: 98735f7c-f5e1-4a0e-bbd2-857e4fe0da5f
+		summarizeBy: none
+		sourceColumn: currency_2
+
+	column lodging_revenue_1
+		dataType: double
+		isHidden
+		lineageTag: e8fe4650-de6e-4e5a-9e24-bf95b38257cb
+		summarizeBy: sum
+		sourceColumn: lodging_revenue_1
+
+	column lodging_revenue_2
+		dataType: double
+		isHidden
+		lineageTag: f94ca923-eb3d-4562-a6f4-e2e516abb267
+		summarizeBy: sum
+		sourceColumn: lodging_revenue_2
+
+	column lodging_revenue_1_today
+		dataType: double
+		isHidden
+		lineageTag: c5754858-32ed-4a98-83c5-623674499a6f
+		summarizeBy: sum
+		sourceColumn: lodging_revenue_1_today
+
+	column lodging_revenue_2_today
+		dataType: double
+		isHidden
+		lineageTag: 21ae5645-04b3-4431-be82-641fcee4f5c3
+		summarizeBy: sum
+		sourceColumn: lodging_revenue_2_today
+
+	column commission_amount_1
+		dataType: double
+		isHidden
+		lineageTag: 52a74747-cb66-466c-a5d3-aebad7411e34
+		summarizeBy: sum
+		sourceColumn: commission_amount_1
+
+	column commission_amount_2
+		dataType: double
+		isHidden
+		lineageTag: 064f427a-932a-4aa2-9253-9f08b11adb3c
+		summarizeBy: sum
+		sourceColumn: commission_amount_2
+
+	column commission_amount_1_today
+		dataType: double
+		isHidden
+		lineageTag: 7a7372c4-e6d5-44fe-bd7c-3998ff765289
+		summarizeBy: sum
+		sourceColumn: commission_amount_1_today
+
+	column commission_amount_2_today
+		dataType: double
+		isHidden
+		lineageTag: f321e3c2-47be-4540-9d6a-840e442fc732
+		summarizeBy: sum
+		sourceColumn: commission_amount_2_today
+
+	partition 'bi kpi_channel_daily' = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    bi_kpi_channel_daily = Origen{[Schema="bi",Item="kpi_channel_daily"]}[Data]
+				in
+				    bi_kpi_channel_daily
+
+	annotation PBI_ResultType = Table
+

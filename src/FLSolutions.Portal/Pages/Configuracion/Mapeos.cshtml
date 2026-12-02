@@ -1,0 +1,35 @@
+@page
+@model FLSolutions.Portal.Pages.Configuracion.MapeosModel
+@{
+    ViewData["Title"] = "Formatos guardados";
+    ViewData["Section"] = "cargas";
+}
+
+<div class="page-head">
+    <div>
+        <p class="small"><a asp-page="/Cargas/Index">← Cargas</a></p>
+        <h1>Formatos guardados</h1>
+        <p>Cada formato dice cómo leer un tipo de archivo. Se crean al definir las columnas de un archivo nuevo y no se borran: si uno ya no sirve, desactivalo.</p>
+    </div>
+</div>
+
+@if (Model.Mappings.Count == 0)
+{
+    <p class="card">Todavía no hay formatos guardados. Se crean la primera vez que subís un archivo con columnas nuevas.</p>
+}
+<ul class="rows">
+    @foreach (var mapping in Model.Mappings)
+    {
+        <li class="row @(mapping.IsActive ? "" : "inactive")">
+            <div class="row-main">
+                <span class="row-title">@mapping.Name @if (!mapping.IsActive) { <span class="tag">Desactivado</span> }</span>
+                <span class="muted small">@mapping.SourceName@(mapping.LatestVersion is { } v ? $" · versión {v}" : "")@(mapping.LatestApprovedAtUtc is { } at ? $" · {Display.DateTime(at)}" : "") · @mapping.Uploads @(mapping.Uploads == 1 ? "carga" : "cargas")</span>
+            </div>
+            <form method="post" asp-page-handler="Status">
+                <input type="hidden" name="mappingId" value="@mapping.ImportMappingId" />
+                <input type="hidden" name="active" value="@(mapping.IsActive ? "false" : "true")" />
+                <button type="submit" class="btn btn-quiet">@(mapping.IsActive ? "Desactivar" : "Activar")</button>
+            </form>
+        </li>
+    }
+</ul>

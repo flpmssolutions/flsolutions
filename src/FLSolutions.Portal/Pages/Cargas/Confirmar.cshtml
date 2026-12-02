@@ -1,0 +1,52 @@
+@page "{id:int}"
+@model FLSolutions.Portal.Pages.Cargas.ConfirmarModel
+@{
+    var upload = Model.Upload;
+    ViewData["Title"] = "Confirmar carga";
+    ViewData["Section"] = "cargas";
+}
+
+<div class="page-head">
+    <div>
+        <p class="small"><a asp-page="Index">← Cargas</a></p>
+        <h1>Confirmar carga</h1>
+        <p>@upload.FileName · @Display.Count(Model.RowCount) filas · formato «@upload.MappingName» · @upload.SourceName</p>
+    </div>
+    @if (Model.Tenant.IsAdmin)
+    {
+        <a class="btn btn-quiet" asp-page="Mapeo" asp-route-id="@upload.UploadId">Cambiar el formato</a>
+    }
+</div>
+
+@if (Model.Identical is { } identical)
+{
+    <p class="alert warning" role="alert">
+        <strong>Este archivo ya se cargó.</strong>
+        <span>Es idéntico a <a asp-page="Detalle" asp-route-id="@identical.UploadId">@identical.FileName</a>, completada el @Display.DateTime(identical.CompletedAtUtc). Si lo confirmás no se duplica nada, pero tampoco cambia nada.</span>
+    </p>
+}
+
+@if (Model.FileProblem is not null)
+{
+    <p class="flash error" role="alert">@Model.FileProblem</p>
+}
+else if (Model.Preview is { } preview)
+{
+    <section class="card stack">
+        <h2>Vista previa</h2>
+        <partial name="_PreviewTable" model="preview" />
+    </section>
+}
+
+<div class="form-actions">
+    @if (Model.FileProblem is null)
+    {
+        <form method="post" asp-page-handler="Confirm">
+            <button type="submit" class="btn btn-primary">Confirmar y procesar</button>
+        </form>
+    }
+    <form method="post" asp-page-handler="Cancel">
+        <button type="submit" class="btn btn-secondary">Cancelar la carga</button>
+    </form>
+</div>
+<p class="hint">Las reservas que ya estaban se actualizan y las nuevas se agregan. Lo que no venga en este archivo no se borra.</p>

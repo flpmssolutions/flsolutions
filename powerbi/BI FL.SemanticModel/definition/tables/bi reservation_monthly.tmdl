@@ -1,0 +1,197 @@
+/// Reservas agregadas por mes de check-in, canal, resultado, duración y anticipación (sin datos de huéspedes).
+table 'bi reservation_monthly'
+	lineageTag: b7afacb9-77e2-4a8e-baec-1775c927cde1
+
+	column tenant_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 68ad22c3-c851-43f2-bc1b-0708f63ac325
+		summarizeBy: none
+		sourceColumn: tenant_id
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ae23f2ee-ecd9-49d1-82e0-02582c6182e3
+		summarizeBy: none
+		sourceColumn: property_id
+
+	column source_system_code
+		dataType: string
+		isHidden
+		lineageTag: ce1ba975-5724-4ec8-86a3-294f337155bd
+		summarizeBy: none
+		sourceColumn: source_system_code
+
+	column Canal
+		dataType: string
+		lineageTag: 9a32f1f6-6f1e-434c-8688-e851e77048e9
+		summarizeBy: none
+		sourceColumn: channel_name
+
+	column check_in_month
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 933c5626-b615-4fdb-b2b6-d28f55e2faa8
+		summarizeBy: none
+		sourceColumn: check_in_month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column stay_outcome
+		dataType: string
+		isHidden
+		lineageTag: 12e7723d-0e11-485e-81e3-306e08b5ac5c
+		summarizeBy: none
+		sourceColumn: stay_outcome
+
+	column Resultado
+		dataType: string
+		lineageTag: 2c65d1b0-344b-4cfd-93c5-9db941e4497d
+		summarizeBy: none
+		sourceColumn: stay_outcome_label
+
+	column stay_length_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8fa7bcc0-48cb-4782-8671-0a491849b73e
+		summarizeBy: none
+		sourceColumn: stay_length_order
+
+	column Duración
+		dataType: string
+		lineageTag: 07787601-9b96-4e76-abdf-c2b4e0cbe651
+		summarizeBy: none
+		sourceColumn: stay_length_band
+		sortByColumn: stay_length_order
+
+	column lead_time_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2196489e-3449-44df-b3bd-fc64e1419e5a
+		summarizeBy: none
+		sourceColumn: lead_time_order
+
+	column Anticipación
+		dataType: string
+		lineageTag: 44604c2a-c976-462c-8f50-79b6c298c682
+		summarizeBy: none
+		sourceColumn: lead_time_band
+		sortByColumn: lead_time_order
+
+	column reservations
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 263c3f8b-893a-4bcc-a128-93b2ffff8ac0
+		summarizeBy: sum
+		sourceColumn: reservations
+
+	column nights
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bd4c1b3f-6cc3-47ed-9980-81b1fed1aaae
+		summarizeBy: sum
+		sourceColumn: nights
+
+	column lodging_revenue
+		dataType: double
+		isHidden
+		lineageTag: c5abfcbb-597e-47f1-bb48-34b08571a965
+		summarizeBy: sum
+		sourceColumn: lodging_revenue
+
+	column commission_amount
+		dataType: double
+		isHidden
+		lineageTag: 6042ac82-ee1c-41c4-bbf7-101fab5fb029
+		summarizeBy: sum
+		sourceColumn: commission_amount
+
+	column currency_1
+		dataType: string
+		isHidden
+		lineageTag: 63c60c11-d295-456d-a8db-42e3746ce953
+		summarizeBy: none
+		sourceColumn: currency_1
+
+	column currency_2
+		dataType: string
+		isHidden
+		lineageTag: 2add6a62-47b3-49ca-ac54-10b2e2dbdaa8
+		summarizeBy: none
+		sourceColumn: currency_2
+
+	column lodging_revenue_1
+		dataType: double
+		isHidden
+		lineageTag: 44c30d1c-b11f-4ce4-8e55-1978035e68c7
+		summarizeBy: sum
+		sourceColumn: lodging_revenue_1
+
+	column lodging_revenue_2
+		dataType: double
+		isHidden
+		lineageTag: 929e0103-8dd9-4a23-b226-bb69426d4f62
+		summarizeBy: sum
+		sourceColumn: lodging_revenue_2
+
+	column lodging_revenue_1_today
+		dataType: double
+		isHidden
+		lineageTag: 55afa3fe-253f-4258-8dbf-acadd65d6272
+		summarizeBy: sum
+		sourceColumn: lodging_revenue_1_today
+
+	column lodging_revenue_2_today
+		dataType: double
+		isHidden
+		lineageTag: ffcc5eec-6abe-498e-b620-fb79715590ae
+		summarizeBy: sum
+		sourceColumn: lodging_revenue_2_today
+
+	column commission_amount_1
+		dataType: double
+		isHidden
+		lineageTag: b77d4aee-fcd9-4185-bdb7-26711bc7096a
+		summarizeBy: sum
+		sourceColumn: commission_amount_1
+
+	column commission_amount_2
+		dataType: double
+		isHidden
+		lineageTag: d03ebb5d-769d-4f3a-9c66-ca771ae8e071
+		summarizeBy: sum
+		sourceColumn: commission_amount_2
+
+	column commission_amount_1_today
+		dataType: double
+		isHidden
+		lineageTag: 675bd45c-5505-43cb-895d-bc95815789ce
+		summarizeBy: sum
+		sourceColumn: commission_amount_1_today
+
+	column commission_amount_2_today
+		dataType: double
+		isHidden
+		lineageTag: c0884c4b-ccc9-4e6c-8ed3-1bd387f9679b
+		summarizeBy: sum
+		sourceColumn: commission_amount_2_today
+
+	partition 'bi reservation_monthly' = m
+		mode: import
+		source =
+				let
+					Origen = Sql.Database(Servidor, BaseDatos),
+					bi_reservation_monthly = Origen{[Schema="bi",Item="reservation_monthly"]}[Data]
+				in
+					bi_reservation_monthly
+
+	annotation PBI_ResultType = Table
+

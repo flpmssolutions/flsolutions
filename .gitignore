@@ -1,0 +1,27 @@
+# .NET and SQL Database Project build output
+bin/
+obj/
+*.dacpac
+deploy-report.xml
+
+# IDE and local tooling
+.vs/
+*.user
+.claude/
+CLAUDE.md
+NOVEDADES.md
+claude.exe
+
+# Power BI Project: local data cache and per-machine settings
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
+# Local configuration and secrets (never commit real values)
+appsettings.Production.json
+appsettings.*.local.json
+*.env
+.env*
+*.pfx
+*.key
+
+uploads/

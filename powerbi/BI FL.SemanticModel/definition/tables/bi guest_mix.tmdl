@@ -1,0 +1,87 @@
+/// Huéspedes agregados por período (mes y año) con "Otros" para grupos chicos. Usar las medidas
+/// 'Reservas por país' / 'Reservas por edad', que eligen el nivel según el filtro de fechas.
+table 'bi guest_mix'
+	lineageTag: 19b9a368-3fd7-475e-9e35-5403b267622e
+
+	column tenant_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2a159a49-d87d-44d2-a220-c05b6abbadfb
+		summarizeBy: none
+		sourceColumn: tenant_id
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 01ebd575-ad27-4d6a-bb94-230d1040f0c1
+		summarizeBy: none
+		sourceColumn: property_id
+
+	column period_type
+		dataType: string
+		isHidden
+		lineageTag: 8fb84ae6-b169-4ac9-88a6-7160e734d8f3
+		summarizeBy: none
+		sourceColumn: period_type
+
+	column period_start
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 879d892d-865a-46ca-8b4e-b5845f9459b5
+		summarizeBy: none
+		sourceColumn: period_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dimension
+		dataType: string
+		isHidden
+		lineageTag: fafa77bf-41d3-4a80-b1d4-79d865e0feb8
+		summarizeBy: none
+		sourceColumn: dimension
+
+	column dimension_value
+		dataType: string
+		isHidden
+		lineageTag: dd0eaeec-904d-4539-8687-051432d3a838
+		summarizeBy: none
+		sourceColumn: dimension_value
+
+	/// País o rango etario (o "Otros").
+	column Categoría
+		dataType: string
+		lineageTag: fa5c1290-5c0a-440d-921e-ea31ab0f5413
+		summarizeBy: none
+		sourceColumn: dimension_label
+		sortByColumn: sort_order
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e045445d-bb89-4965-b854-faf1f3be470d
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	column reservations_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 11949d13-f8c2-4ebc-8e32-2b5e44f18cd8
+		summarizeBy: sum
+		sourceColumn: reservations_count
+
+	partition 'bi guest_mix' = m
+		mode: import
+		source =
+				let
+					Origen = Sql.Database(Servidor, BaseDatos),
+					bi_guest_mix = Origen{[Schema="bi",Item="guest_mix"]}[Data]
+				in
+					bi_guest_mix
+
+	annotation PBI_ResultType = Table
+

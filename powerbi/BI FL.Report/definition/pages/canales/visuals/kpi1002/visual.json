@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "kpi1002",
+  "position": {
+    "x": 380.25701381333863,
+    "y": 20.264480359958483,
+    "z": 1002,
+    "height": 97.746317030387985,
+    "width": 159.73178636673157,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Comisión % (canal)"
+                }
+              },
+              "queryRef": "Medidas.Comisión % (canal)",
+              "nativeQueryRef": "Comisión % (canal)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

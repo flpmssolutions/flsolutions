@@ -1,0 +1,69 @@
+table 'bi unit'
+	lineageTag: f00f0541-da88-4fbd-a5cc-ab667b1912ba
+
+	column tenant_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 235f4cb6-8d48-4e48-a85a-6d589f29cde1
+		summarizeBy: none
+		sourceColumn: tenant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 77146f19-a5da-44c6-8d08-27fef6be7170
+		summarizeBy: none
+		sourceColumn: unit_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a40cbb67-13e8-4a71-84af-0d74e8c7c916
+		summarizeBy: none
+		sourceColumn: property_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_name
+		dataType: string
+		lineageTag: 51a7496e-4462-4e00-aa2a-332d6e827ead
+		summarizeBy: none
+		sourceColumn: unit_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_type_name
+		dataType: string
+		lineageTag: 8c14fea4-cb99-49c9-af45-27c701f85025
+		summarizeBy: none
+		sourceColumn: unit_type_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity
+		dataType: int64
+		formatString: 0
+		lineageTag: d09a7b13-487e-4170-b49b-037a0abf5116
+		summarizeBy: sum
+		sourceColumn: capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi unit' = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    bi_unit = Origen{[Schema="bi",Item="unit"]}[Data]
+				in
+				    bi_unit
+
+	annotation PBI_ResultType = Table
+

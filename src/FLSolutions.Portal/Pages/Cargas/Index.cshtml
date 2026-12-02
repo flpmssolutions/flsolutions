@@ -1,0 +1,56 @@
+@page
+@model FLSolutions.Portal.Pages.Cargas.IndexModel
+@using FLSolutions.Core.Imports
+@{
+    ViewData["Title"] = "Cargas";
+    ViewData["Section"] = "cargas";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Cargas de reservas</h1>
+        <p>Subí la exportación de reservas de tu canal o tu planilla. Volver a subir un archivo actualiza las reservas, nunca las duplica.</p>
+    </div>
+    @if (Model.Tenant.IsAdmin)
+    {
+        <a class="btn btn-quiet" asp-page="/Configuracion/Mapeos">Formatos guardados</a>
+    }
+</div>
+
+<section class="card stack">
+    <h2>Subir un archivo</h2>
+    <form method="post" enctype="multipart/form-data" class="inline-form upload-form">
+        <div class="field">
+            <label for="archivo">Archivo .csv o .xlsx, hasta 10 MB</label>
+            <input type="file" id="archivo" name="archivo" accept=".csv,.xlsx" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Subir</button>
+    </form>
+    <p class="hint">
+        ¿No sabés qué formato usar? Descargá la <a asp-page="Plantilla">plantilla de FL</a> (.xlsx), completala y subila: se reconoce sola.
+        No incluyas nombres, documentos, teléfonos ni emails de los huéspedes: no los necesitamos y no los guardamos.
+    </p>
+</section>
+
+<section class="stack">
+    <div class="section-head">
+        <h2>Últimas cargas</h2>
+    </div>
+
+    @if (Model.Uploads.Count == 0)
+    {
+        <p class="card">Todavía no subiste ningún archivo.</p>
+    }
+    <ul class="rows">
+        @foreach (var upload in Model.Uploads)
+        {
+            <li class="row upload-row group-@upload.UiGroup">
+                <div class="row-main">
+                    <a class="row-title" asp-page="Detalle" asp-route-id="@upload.UploadId">@upload.FileName</a>
+                    <span class="muted small">@Display.DateTime(upload.CreatedAtUtc) · @upload.UploadedByEmail@(upload.RowsAccepted is { } accepted ? $" · {Display.Count(accepted)} reservas importadas" : "")@(upload.RowsRejected > 0 ? $" · {Display.Count(upload.RowsRejected)} filas con errores" : "")</span>
+                </div>
+                <span class="tag status-@upload.UiGroup">@upload.GroupName</span>
+            </li>
+        }
+    </ul>
+</section>

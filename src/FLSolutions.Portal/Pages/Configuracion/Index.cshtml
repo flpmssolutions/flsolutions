@@ -1,0 +1,86 @@
+@page
+@model FLSolutions.Portal.Pages.Configuracion.IndexModel
+@using FLSolutions.Core.Config
+@{
+    ViewData["Title"] = "Propiedades";
+    ViewData["Section"] = "propiedades";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Propiedades</h1>
+        <p>Tus alojamientos y las unidades que alquilás en cada uno.</p>
+    </div>
+    <p class="muted">
+        @Model.Usage.ActiveUnits @(Model.Usage.ActiveUnits == 1 ? "unidad activa" : "unidades activas")@(Model.Usage.Limit is { } limit ? $" de {limit} contratadas" : "")
+    </p>
+</div>
+
+@if (Model.Properties.Count == 0)
+{
+    <p class="card">Todavía no cargaste ninguna propiedad. Creá la primera acá abajo.</p>
+}
+else
+{
+    <ul class="rows">
+        @foreach (var property in Model.Properties)
+        {
+            <li class="row @(property.IsActive ? "" : "inactive")">
+                <div class="row-main">
+                    <a class="row-title" asp-page="Propiedad" asp-route-id="@property.PropertyId">@property.Name</a>
+                    <span class="muted small">@(property.City ?? "Sin ciudad") · @property.Currency · @property.ActiveUnits de @property.TotalUnits @(property.TotalUnits == 1 ? "unidad activa" : "unidades activas")</span>
+                </div>
+                @if (!property.IsActive)
+                {
+                    <span class="tag">Desactivada</span>
+                }
+                <a class="btn btn-secondary" asp-page="Propiedad" asp-route-id="@property.PropertyId">Abrir</a>
+            </li>
+        }
+    </ul>
+}
+
+<section class="card stack">
+    <h2>Agregar una propiedad</h2>
+    <form method="post" class="form-grid">
+        <div class="field">
+            <label for="name">Nombre</label>
+            <input type="text" id="name" name="name" maxlength="200" required />
+        </div>
+        <div class="field">
+            <label for="city">Ciudad (opcional)</label>
+            <input type="text" id="city" name="city" maxlength="100" />
+        </div>
+        <div class="field">
+            <label for="countryCode">País</label>
+            <select id="countryCode" name="countryCode" required>
+                @foreach (var country in Model.Countries)
+                {
+                    <option value="@country.Code" selected="@(country.Code == "AR")">@country.Name</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="timeZone">Zona horaria</label>
+            <select id="timeZone" name="timeZone" required>
+                @foreach (var zone in ConfigCatalog.TimeZones)
+                {
+                    <option value="@zone.Code">@zone.Name</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="currency">Moneda en la que cobrás</label>
+            <select id="currency" name="currency" required>
+                @foreach (var currency in ConfigCatalog.Currencies)
+                {
+                    <option value="@currency.Code">@currency.Name</option>
+                }
+            </select>
+            <span class="hint">Cuando la propiedad tenga reservas cargadas, la moneda y la zona horaria ya no se pueden cambiar.</span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Crear propiedad</button>
+        </div>
+    </form>
+</section>

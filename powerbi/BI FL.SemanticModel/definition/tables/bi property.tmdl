@@ -1,0 +1,75 @@
+table 'bi property'
+	lineageTag: e0013a9b-0a69-4588-a8c8-caaf01e4dbf1
+
+	column tenant_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7a78c0f4-14f5-4818-8290-a01458b7eb33
+		summarizeBy: none
+		sourceColumn: tenant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9728aac6-e127-47ee-acdf-e8e25c70ad00
+		summarizeBy: none
+		sourceColumn: property_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_name
+		dataType: string
+		lineageTag: 48cad24e-5efa-431e-b29b-ef6138ea4b86
+		summarizeBy: none
+		sourceColumn: property_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 02826ac7-2377-45d0-bf1e-ebca631f072a
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_code
+		dataType: string
+		lineageTag: b816c332-c078-408e-9ef2-add891441094
+		summarizeBy: none
+		sourceColumn: country_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency
+		dataType: string
+		lineageTag: a9d1370c-b02d-4f4d-b8ad-26690b132803
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column exclude_owner_block_from_availability
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b74be2de-dec1-4f8e-acd1-bc6dc1d10dee
+		summarizeBy: none
+		sourceColumn: exclude_owner_block_from_availability
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi property' = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    bi_property = Origen{[Schema="bi",Item="property"]}[Data]
+				in
+				    bi_property
+
+	annotation PBI_ResultType = Table
+

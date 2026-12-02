@@ -1,0 +1,203 @@
+@page "{id:int}"
+@model FLSolutions.Portal.Pages.Configuracion.PropiedadModel
+@using FLSolutions.Core.Config
+@{
+    var property = Model.Property;
+    ViewData["Title"] = property.Name;
+    ViewData["Section"] = "propiedades";
+    var activeUnits = Model.Units.Where(u => u.IsActive).ToList();
+}
+
+<div class="page-head">
+    <div>
+        <p class="small"><a asp-page="Index">← Propiedades</a></p>
+        <h1>@property.Name @if (!property.IsActive) { <span class="tag">Desactivada</span> }</h1>
+    </div>
+    <form method="post" asp-page-handler="Status">
+        <input type="hidden" name="active" value="@(property.IsActive ? "false" : "true")" />
+        <button type="submit" class="btn btn-secondary">@(property.IsActive ? "Desactivar propiedad" : "Volver a activar")</button>
+    </form>
+</div>
+
+<section class="card stack">
+    <h2>Datos de la propiedad</h2>
+    <form method="post" asp-page-handler="Save" class="form-grid">
+        <div class="field">
+            <label for="name">Nombre</label>
+            <input type="text" id="name" name="name" maxlength="200" required value="@property.Name" />
+        </div>
+        <div class="field">
+            <label for="city">Ciudad (opcional)</label>
+            <input type="text" id="city" name="city" maxlength="100" value="@property.City" />
+        </div>
+        <div class="field">
+            <label for="countryCode">País</label>
+            <select id="countryCode" name="countryCode" required>
+                @foreach (var country in Model.Countries)
+                {
+                    <option value="@country.Code" selected="@(country.Code == property.CountryCode)">@country.Name</option>
+                }
+            </select>
+        </div>
+        @if (property.HasReservations)
+        {
+            <div class="field">
+                <span class="label">Zona horaria y moneda</span>
+                <p class="locked">@(ConfigCatalog.TimeZones.FirstOrDefault(z => z.Code == property.TimeZone)?.Name ?? property.TimeZone) · @property.Currency</p>
+                <span class="hint">No se pueden cambiar porque la propiedad ya tiene reservas cargadas. Si necesitás corregirlas, escribinos.</span>
+                <input type="hidden" name="timeZone" value="@property.TimeZone" />
+                <input type="hidden" name="currency" value="@property.Currency" />
+            </div>
+        }
+        else
+        {
+            <div class="field">
+                <label for="timeZone">Zona horaria</label>
+                <select id="timeZone" name="timeZone" required>
+                    @foreach (var zone in ConfigCatalog.TimeZones)
+                    {
+                        <option value="@zone.Code" selected="@(zone.Code == property.TimeZone)">@zone.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="currency">Moneda en la que cobrás</label>
+                <select id="currency" name="currency" required>
+                    @foreach (var currency in ConfigCatalog.Currencies)
+                    {
+                        <option value="@currency.Code" selected="@(currency.Code == property.Currency)">@currency.Name</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="field wide">
+            <label class="check">
+                <input type="checkbox" name="excludeOwnerBlock" value="true" checked="@property.ExcludeOwnerBlock" />
+                <span>Las noches que bloqueo para uso propio no cuentan como disponibles</span>
+            </label>
+            <span class="hint">Si lo desmarcás, esas noches bajan tu ocupación como si hubieran quedado sin vender.</span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </div>
+    </form>
+</section>
+
+<section class="stack">
+    <div class="section-head">
+        <h2>Unidades</h2>
+        <span class="muted">@Model.Usage.ActiveUnits @(Model.Usage.ActiveUnits == 1 ? "activa" : "activas") en toda la cuenta@(Model.Usage.Limit is { } limit ? $", de {limit} contratadas" : "")</span>
+    </div>
+
+    @if (Model.Units.Count == 0)
+    {
+        <p class="card">Esta propiedad todavía no tiene unidades. Cada cabaña, departamento o habitación que alquilás es una unidad.</p>
+    }
+    <ul class="rows">
+        @foreach (var unit in Model.Units)
+        {
+            <li class="row @(unit.IsActive ? "" : "inactive")">
+                <form method="post" asp-page-handler="SaveUnit" class="inline-form row-main">
+                    <input type="hidden" name="unitId" value="@unit.UnitId" />
+                    <div class="field">
+                        <label for="unit-name-@unit.UnitId">Nombre</label>
+                        <input type="text" id="unit-name-@unit.UnitId" name="name" maxlength="100" required value="@unit.Name" />
+                    </div>
+                    <div class="field narrow-field">
+                        <label for="unit-capacity-@unit.UnitId">Personas</label>
+                        <input type="number" id="unit-capacity-@unit.UnitId" name="capacity" min="1" max="100" value="@unit.Capacity" />
+                    </div>
+                    <button type="submit" class="btn btn-secondary">Guardar</button>
+                </form>
+                @if (!unit.IsActive)
+                {
+                    <span class="tag">Desactivada</span>
+                }
+                <form method="post" asp-page-handler="UnitStatus">
+                    <input type="hidden" name="unitId" value="@unit.UnitId" />
+                    <input type="hidden" name="active" value="@(unit.IsActive ? "false" : "true")" />
+                    <button type="submit" class="btn btn-quiet">@(unit.IsActive ? "Desactivar" : "Activar")</button>
+                </form>
+            </li>
+        }
+    </ul>
+
+    <div class="card stack">
+        <h3>Agregar una unidad</h3>
+        @if (Model.Usage.AtLimit)
+        {
+            <p class="muted">Ya tenés en uso las @Model.Usage.Limit unidades de tu plan. Para agregar otra, desactivá una que no alquiles más o escribinos para ampliarlo.</p>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="AddUnit" class="inline-form">
+                <div class="field">
+                    <label for="new-unit-name">Nombre</label>
+                    <input type="text" id="new-unit-name" name="name" maxlength="100" required />
+                </div>
+                <div class="field narrow-field">
+                    <label for="new-unit-capacity">Personas</label>
+                    <input type="number" id="new-unit-capacity" name="capacity" min="1" max="100" />
+                </div>
+                <button type="submit" class="btn btn-primary">Agregar</button>
+            </form>
+        }
+    </div>
+</section>
+
+<section class="stack">
+    <div class="section-head">
+        <h2>Anuncios vinculados</h2>
+    </div>
+    <p class="muted">Si en tu archivo la unidad aparece con el título del anuncio (por ejemplo «Cabaña frente al lago con vista»), decinos a qué unidad corresponde. Si aparece con el mismo nombre que la unidad, no hace falta.</p>
+
+    @if (Model.Listings.Count > 0)
+    {
+        <ul class="rows">
+            @foreach (var listing in Model.Listings)
+            {
+                <li class="row">
+                    <div class="row-main">
+                        <span class="row-title">@listing.SourceUnitRef</span>
+                        <span class="muted small">@listing.SourceName → @(Model.Units.FirstOrDefault(u => u.UnitId == listing.UnitId)?.Name)</span>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (activeUnits.Count > 0)
+    {
+        <div class="card stack">
+            <h3>Vincular un anuncio</h3>
+            <form method="post" asp-page-handler="Link" class="form-grid">
+                <div class="field">
+                    <label for="sourceSystemCode">Canal</label>
+                    <select id="sourceSystemCode" name="sourceSystemCode" required>
+                        @foreach (var source in Model.SourceSystems)
+                        {
+                            <option value="@source.Code">@source.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="sourceUnitRef">Nombre del anuncio, tal como sale en el archivo</label>
+                    <input type="text" id="sourceUnitRef" name="sourceUnitRef" maxlength="200" required />
+                </div>
+                <div class="field">
+                    <label for="link-unit">Unidad</label>
+                    <select id="link-unit" name="unitId" required>
+                        @foreach (var unit in activeUnits)
+                        {
+                            <option value="@unit.UnitId">@unit.Name</option>
+                        }
+                    </select>
+                    <span class="hint">Si el anuncio ya estaba vinculado a otra unidad, pasa a esta.</span>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Vincular</button>
+                </div>
+            </form>
+        </div>
+    }
+</section>

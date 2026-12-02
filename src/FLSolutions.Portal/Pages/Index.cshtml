@@ -1,0 +1,120 @@
+﻿@page
+@model IndexModel
+@using FLSolutions.Core.Home
+@{
+    ViewData["Title"] = "Inicio";
+    ViewData["Section"] = "inicio";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Hola, @Model.FirstName</h1>
+        <p>Así vienen tus alojamientos.</p>
+    </div>
+    @if (Model.Data.PowerBiUrl is not null)
+    {
+        <a class="btn btn-primary" href="@Model.Data.PowerBiUrl" target="_blank" rel="noopener">Ver mi tablero completo</a>
+    }
+    else
+    {
+        <span class="btn" aria-disabled="true" title="Disponible al publicar el tablero">Ver mi tablero completo</span>
+    }
+</div>
+@if (Model.Data.PowerBiUrl is null)
+{
+    <p class="muted small">El tablero completo va a estar disponible al publicarlo.</p>
+}
+
+@if (Model.Data.Properties.Count > 1)
+{
+    <form method="get" class="inline-form">
+        <div class="field">
+            <label for="propiedad">Propiedad</label>
+            <select id="propiedad" name="propiedad">
+                <option value="">Todas</option>
+                @foreach (var property in Model.Data.Properties)
+                {
+                    <option value="@property.PropertyId" selected="@(property.PropertyId == Model.PropertyId)">@property.Name</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secondary">Ver</button>
+    </form>
+}
+
+<section class="stack" aria-labelledby="alertas-titulo">
+    <div class="section-head">
+        <span class="section-num" aria-hidden="true">1</span>
+        <h2 id="alertas-titulo">Calidad de tus datos</h2>
+    </div>
+    @if (Model.Data.Alerts.Count == 0)
+    {
+        <p class="ok-note">Todo en orden: no hay nada para revisar.</p>
+    }
+    else
+    {
+        <ul class="alerts">
+            @foreach (var alert in Model.Data.Alerts)
+            {
+                <li class="alert @(alert.Severity == AlertSeverity.Warning ? "warning" : "")" data-alert="@alert.Code">
+                    <strong>@alert.Title</strong>
+                    <span>@alert.Detail</span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@{
+    var number = 2;
+}
+@foreach (var block in new[] { Model.MonthToDate, Model.LastClosedMonth })
+{
+    <section class="stack">
+        <div class="section-head">
+            <span class="section-num" aria-hidden="true">@(number++)</span>
+            <h2>@block.Title</h2>
+            <span class="muted">@block.Comparison</span>
+        </div>
+        @if (!block.HasData)
+        {
+            <p class="card muted">Todavía no hay datos de este período.</p>
+        }
+        else
+        {
+            <div class="kpi-grid">
+                @foreach (var card in block.Cards)
+                {
+                    <div class="card kpi">
+                        <span class="kpi-label"><a asp-page="/Glosario" asp-fragment="@card.GlossaryId" title="Qué significa">@card.Label</a></span>
+                        <span class="kpi-value">@card.Value</span>
+                        @if (card.Delta is not null)
+                        {
+                            <span class="kpi-delta @(card.Direction > 0 ? "up" : card.Direction < 0 ? "down" : "flat")">
+                                @(card.Direction > 0 ? "▲" : card.Direction < 0 ? "▼" : "＝") @card.Delta
+                            </span>
+                        }
+                        <span class="kpi-prev">@card.Previous</span>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+}
+
+<p class="muted small">
+    Montos en @Model.Currency · dólar oficial del día de cada noche. Son los mismos números que ves al abrir el tablero.
+    <a asp-page="/Glosario">Qué significa cada indicador</a>
+</p>
+
+@if (Model.Data.LastSummary is { } summary)
+{
+    <section class="stack">
+        <div class="section-head">
+            <span class="section-num" aria-hidden="true">@number</span>
+            <h2>Último resumen</h2>
+            <span class="muted">@summary.PeriodStart.ToString("d 'de' MMMM") al @summary.PeriodEnd.ToString("d 'de' MMMM 'de' yyyy")</span>
+        </div>
+        <div class="card summary-text">@summary.Text</div>
+    </section>
+}

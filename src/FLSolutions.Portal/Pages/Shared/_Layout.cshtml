@@ -1,0 +1,82 @@
+﻿@inject RequestContext Ctx
+@{
+    var tenant = Ctx.Tenant;
+    var user = Ctx.User;
+    var section = ViewData["Section"] as string;
+    string Current(string name) => section == name ? "page" : "false";
+}
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · FL Solutions</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="skip-link" href="#contenido">Ir al contenido</a>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" asp-page="/Index" aria-label="FL Solutions, inicio">
+                <span class="brand-mark" aria-hidden="true">FL</span>
+                <span class="brand-name">Solutions</span>
+            </a>
+
+            @if (tenant is not null)
+            {
+                <input type="checkbox" id="menu" class="nav-check" aria-label="Abrir o cerrar el menú" />
+                <label for="menu" class="nav-button" aria-hidden="true">Menú</label>
+                <nav class="nav" aria-label="Principal">
+                    <a asp-page="/Index" aria-current="@Current("inicio")">Inicio</a>
+                    <a asp-page="/Glosario" aria-current="@Current("glosario")">Indicadores</a>
+                    <a asp-page="/Cargas/Index" aria-current="@Current("cargas")">Cargas</a>
+                    @if (tenant.IsAdmin)
+                    {
+                        <a asp-page="/Configuracion/Index" aria-current="@Current("propiedades")">Propiedades</a>
+                        <a asp-page="/Configuracion/Usuarios" aria-current="@Current("usuarios")">Usuarios</a>
+                    }
+                    <a asp-page="/Preferencias" aria-current="@Current("preferencias")">Preferencias</a>
+                </nav>
+            }
+
+            @if (user is not null)
+            {
+                <div class="account">
+                    @if (tenant is not null)
+                    {
+                        <a class="account-tenant" asp-page="/Cuenta/Cliente" title="Cambiar de cliente">@tenant.TenantName</a>
+                    }
+                    <span class="account-user">@user.DisplayName</span>
+                    <form method="post" asp-page="/Cuenta/Salir">
+                        <button type="submit" class="btn btn-quiet">Salir</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </header>
+
+    @if (tenant?.IsSuspended == true)
+    {
+        <div class="banner" role="status">
+            <strong>Tu suscripción está suspendida.</strong>
+            Podés ver todos tus datos, pero no cargar archivos ni hacer cambios hasta regularizarla. Escribinos y lo resolvemos.
+        </div>
+    }
+
+    <main id="contenido" class="page">
+        @if (TempData[PortalPage.OkKey] is string ok)
+        {
+            <p class="flash ok" role="status">@ok</p>
+        }
+        @if (TempData[PortalPage.ErrorKey] is string error)
+        {
+            <p class="flash error" role="alert">@error</p>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="footer">FL Solutions · Analítica para alojamientos</footer>
+</body>
+</html>

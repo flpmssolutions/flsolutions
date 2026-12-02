@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "kpi1000",
+  "position": {
+    "x": 40.528960719916967,
+    "y": 20.264480359958483,
+    "z": 1000,
+    "height": 97.746317030387985,
+    "width": 159.73178636673157,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Noches vendidas (canal)"
+                }
+              },
+              "queryRef": "Medidas.Noches vendidas (canal)",
+              "nativeQueryRef": "Noches vendidas (canal)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

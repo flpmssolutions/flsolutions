@@ -1,0 +1,337 @@
+/// Medidas del tablero. Siempre cociente de sumas (nunca promedio de promedios).
+/// Los montos se muestran en la moneda elegida en el filtro "Moneda" (Moneda 1 por defecto) y con la
+/// cotización del filtro "Cotización" (dólar oficial de cada noche por defecto, o el de hoy).
+table Medidas
+	lineageTag: be73069a-ff42-49c8-b4f1-3c809b2ab4d3
+
+	/// Noches vendibles: unidades - fuera de servicio - bloqueos del propietario (según la política de la propiedad).
+	measure 'Noches disponibles' = SUM ( 'bi kpi_daily'[nights_available] )
+		formatString: #,0
+		displayFolder: Ocupación
+		lineageTag: 7626e0a0-fb50-44eb-8d0e-fbfe8b238946
+
+	measure 'Noches ocupadas' = SUM ( 'bi kpi_daily'[nights_occupied] )
+		formatString: #,0
+		displayFolder: Ocupación
+		lineageTag: c225c4d7-79c3-43e9-87e7-78f5fb90c78c
+
+	measure 'Ocupación %' = DIVIDE ( [Noches ocupadas], [Noches disponibles] )
+		formatString: 0.0%
+		displayFolder: Ocupación
+		lineageTag: 4c96fe22-c4ac-4c7a-981a-acd09173e6b4
+
+	measure 'Noches bloqueo propietario' = SUM ( 'bi kpi_daily'[nights_owner_block] )
+		formatString: #,0
+		displayFolder: Ocupación
+		lineageTag: 0f790035-052c-484f-94bf-1d7c631e2cd5
+
+	measure 'Noches en mantenimiento' = SUM ( 'bi kpi_daily'[nights_maintenance_block] )
+		formatString: #,0
+		displayFolder: Ocupación
+		lineageTag: a3a74e0f-0109-401d-a3ea-0baf15449481
+
+	measure 'Noches fuera de servicio' = SUM ( 'bi kpi_daily'[nights_out_of_service] )
+		formatString: #,0
+		displayFolder: Ocupación
+		lineageTag: e7314ba1-68fb-494f-a7e9-ef0f01fd6891
+
+	/// Moneda de los montos mostrados, o aviso si la selección mezcla monedas.
+	measure 'Moneda mostrada' =
+			VAR _s = [_Moneda elegida]
+			RETURN CALCULATE ( SELECTEDVALUE ( 'bi report_currency'[Moneda], "varias monedas" ), 'bi report_currency'[currency_slot] = _s )
+		displayFolder: Moneda
+		lineageTag: 2f8940f5-719e-4a01-9cbb-ec175554e37b
+
+	/// Montos en la moneda elegida (Moneda 1 o 2) y con la cotización elegida (de cada noche o de hoy).
+	/// La conversión la hace SQL (vistas bi); acá solo se elige la columna.
+	measure 'Ingreso alojamiento' =
+			VAR _s = [_Moneda elegida]
+			VAR _hoy = [_Cotización de hoy]
+			RETURN IF ( [_Montos mezclados], BLANK (),
+				SWITCH ( TRUE (),
+					_s = 1 && NOT _hoy, SUM ( 'bi kpi_daily'[lodging_revenue_1] ),
+					_s = 1, SUM ( 'bi kpi_daily'[lodging_revenue_1_today] ),
+					NOT _hoy, SUM ( 'bi kpi_daily'[lodging_revenue_2] ),
+					SUM ( 'bi kpi_daily'[lodging_revenue_2_today] ) ) )
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: ebb07d1e-b52f-44bf-9e14-1ed77769861b
+
+	measure Descuentos =
+			VAR _s = [_Moneda elegida]
+			VAR _hoy = [_Cotización de hoy]
+			RETURN IF ( [_Montos mezclados], BLANK (),
+				SWITCH ( TRUE (),
+					_s = 1 && NOT _hoy, SUM ( 'bi kpi_daily'[discount_amount_1] ),
+					_s = 1, SUM ( 'bi kpi_daily'[discount_amount_1_today] ),
+					NOT _hoy, SUM ( 'bi kpi_daily'[discount_amount_2] ),
+					SUM ( 'bi kpi_daily'[discount_amount_2_today] ) ) )
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: 8a333402-d024-4800-bf22-5039af286ee7
+
+	measure Impuestos =
+			VAR _s = [_Moneda elegida]
+			VAR _hoy = [_Cotización de hoy]
+			RETURN IF ( [_Montos mezclados], BLANK (),
+				SWITCH ( TRUE (),
+					_s = 1 && NOT _hoy, SUM ( 'bi kpi_daily'[tax_amount_1] ),
+					_s = 1, SUM ( 'bi kpi_daily'[tax_amount_1_today] ),
+					NOT _hoy, SUM ( 'bi kpi_daily'[tax_amount_2] ),
+					SUM ( 'bi kpi_daily'[tax_amount_2_today] ) ) )
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: 14241b49-d3d7-4a4d-9181-117994648289
+
+	measure Comisiones =
+			VAR _s = [_Moneda elegida]
+			VAR _hoy = [_Cotización de hoy]
+			RETURN IF ( [_Montos mezclados], BLANK (),
+				SWITCH ( TRUE (),
+					_s = 1 && NOT _hoy, SUM ( 'bi kpi_daily'[commission_amount_1] ),
+					_s = 1, SUM ( 'bi kpi_daily'[commission_amount_1_today] ),
+					NOT _hoy, SUM ( 'bi kpi_daily'[commission_amount_2] ),
+					SUM ( 'bi kpi_daily'[commission_amount_2_today] ) ) )
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: 8accc175-a76b-45dc-9ea3-22e6fc4e2ff4
+
+	measure 'Ingreso neto de comisiones' = [Ingreso alojamiento] - [Comisiones]
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: 932c0947-c37b-4512-95b9-3f34382cbee6
+
+	/// Tarifa promedio por noche ocupada.
+	measure ADR = DIVIDE ( [Ingreso alojamiento], [Noches ocupadas] )
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: 850206dc-467a-47a1-86f2-2b764f4483bf
+
+	/// Ingreso por noche disponible.
+	measure RevPAR = DIVIDE ( [Ingreso alojamiento], [Noches disponibles] )
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: 47ac4ac3-a2cf-45de-9760-aeca40e1630b
+
+	/// Verdadero si algún ingreso del período viene de repartir un total (no de un precio por noche).
+	measure 'Incluye montos estimados' = CALCULATE ( COUNTROWS ( 'bi kpi_daily' ), 'bi kpi_daily'[has_estimated_amounts] = TRUE () ) > 0
+		displayFolder: Ingresos
+		lineageTag: 1a546018-2a93-4a02-8717-73bd3badcd89
+
+	measure 'Reservas creadas' = SUM ( 'bi kpi_daily'[reservations_created] )
+		formatString: #,0
+		displayFolder: Reservas
+		lineageTag: 5745a07c-da9d-488b-9940-912150d0fb11
+
+	measure 'Reservas canceladas' = SUM ( 'bi kpi_daily'[reservations_cancelled] )
+		formatString: #,0
+		displayFolder: Reservas
+		lineageTag: 234fd8ee-659f-44ea-922e-37de4743c711
+
+	measure 'Tasa de cancelación %' = DIVIDE ( [Reservas canceladas], [Reservas creadas] )
+		formatString: 0.0%
+		displayFolder: Reservas
+		lineageTag: bdab1ccc-3fe4-43a7-b873-3307d745202c
+
+	measure 'Estadías completadas' = SUM ( 'bi kpi_daily'[completed_stays] )
+		formatString: #,0
+		displayFolder: Reservas
+		lineageTag: 741fda2b-b5a7-4541-9272-dc14c5f4167e
+
+	measure 'Estadía promedio (noches)' = DIVIDE ( SUM ( 'bi kpi_daily'[completed_stay_nights] ), [Estadías completadas] )
+		formatString: 0.0
+		displayFolder: Reservas
+		lineageTag: 44820677-7971-4994-a6e2-39a3a705f561
+
+	/// Días promedio entre la fecha de reserva y el check-in.
+	measure 'Anticipación promedio (días)' = DIVIDE ( SUM ( 'bi kpi_daily'[lead_time_days_sum] ), SUM ( 'bi kpi_daily'[lead_time_reservations] ) )
+		formatString: 0.0
+		displayFolder: Reservas
+		lineageTag: a4189df7-ae9c-4e06-9cd1-4c2b2f732f38
+
+	measure 'Noches vendidas (canal)' = SUM ( 'bi kpi_channel_daily'[nights_sold] )
+		formatString: #,0
+		displayFolder: Canales
+		lineageTag: 39d4f46c-2240-4ec3-abce-bd1eee593580
+
+	measure 'Reservas creadas (canal)' = SUM ( 'bi kpi_channel_daily'[reservations_count] )
+		formatString: #,0
+		displayFolder: Canales
+		lineageTag: 3df23039-f282-482f-ba7b-8b44bf7c1636
+
+	measure 'Ingreso alojamiento (canal)' =
+			VAR _s = [_Moneda elegida]
+			VAR _hoy = [_Cotización de hoy]
+			RETURN IF ( [_Montos mezclados], BLANK (),
+				SWITCH ( TRUE (),
+					_s = 1 && NOT _hoy, SUM ( 'bi kpi_channel_daily'[lodging_revenue_1] ),
+					_s = 1, SUM ( 'bi kpi_channel_daily'[lodging_revenue_1_today] ),
+					NOT _hoy, SUM ( 'bi kpi_channel_daily'[lodging_revenue_2] ),
+					SUM ( 'bi kpi_channel_daily'[lodging_revenue_2_today] ) ) )
+		formatString: #,0
+		displayFolder: Canales
+		lineageTag: 99ab7516-8569-45c0-9c17-8bdc213388b6
+
+	measure 'Comisiones (canal)' =
+			VAR _s = [_Moneda elegida]
+			VAR _hoy = [_Cotización de hoy]
+			RETURN IF ( [_Montos mezclados], BLANK (),
+				SWITCH ( TRUE (),
+					_s = 1 && NOT _hoy, SUM ( 'bi kpi_channel_daily'[commission_amount_1] ),
+					_s = 1, SUM ( 'bi kpi_channel_daily'[commission_amount_1_today] ),
+					NOT _hoy, SUM ( 'bi kpi_channel_daily'[commission_amount_2] ),
+					SUM ( 'bi kpi_channel_daily'[commission_amount_2_today] ) ) )
+		formatString: #,0
+		displayFolder: Canales
+		lineageTag: 15b3d5d3-ba20-4edb-9dc2-fa43ef5ae288
+
+	/// Parte de las noches vendidas que aporta cada canal.
+	measure 'Participación de noches %' = DIVIDE ( [Noches vendidas (canal)], CALCULATE ( [Noches vendidas (canal)], REMOVEFILTERS ( 'bi kpi_channel_daily'[source_system_code], 'bi kpi_channel_daily'[Canal] ) ) )
+		formatString: 0.0%
+		displayFolder: Canales
+		lineageTag: 9ad13acf-455f-4f55-8da5-bd691997a9ea
+
+	measure 'Ocupación % año anterior' = CALCULATE ( [Ocupación %], SAMEPERIODLASTYEAR ( Calendario[Fecha] ) )
+		formatString: 0.0%
+		displayFolder: Comparación
+		lineageTag: 667e72d3-52a7-4316-8686-6ff55fb0f446
+
+	measure 'Ingreso alojamiento año anterior' = CALCULATE ( [Ingreso alojamiento], SAMEPERIODLASTYEAR ( Calendario[Fecha] ) )
+		formatString: #,0
+		displayFolder: Comparación
+		lineageTag: 56651c27-e0c3-411b-adb0-dbd12dba0cb8
+
+	measure 'Variación ingreso vs año anterior %' = DIVIDE ( [Ingreso alojamiento] - [Ingreso alojamiento año anterior], [Ingreso alojamiento año anterior] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Comparación
+		lineageTag: a19e2c0b-353c-43ab-82b5-923a6c47e0d9
+
+	/// Reservas que se alojaron o se van a alojar (sin canceladas ni no-show), por mes de check-in.
+	measure 'Reservas (estadías)' = CALCULATE ( SUM ( 'bi reservation_monthly'[reservations] ), 'bi reservation_monthly'[stay_outcome] = "stay", REMOVEFILTERS ( Calendario ), TREATAS ( VALUES ( Calendario[Inicio de mes] ), 'bi reservation_monthly'[check_in_month] ) )
+		formatString: #,0
+		displayFolder: Reservas
+		lineageTag: 3b7a74ea-ae4f-4a1f-b64a-d428571ea1fb
+
+	measure 'Reservas (todas)' = CALCULATE ( SUM ( 'bi reservation_monthly'[reservations] ), REMOVEFILTERS ( Calendario ), TREATAS ( VALUES ( Calendario[Inicio de mes] ), 'bi reservation_monthly'[check_in_month] ) )
+		formatString: #,0
+		displayFolder: Reservas
+		lineageTag: 1fc24a0b-db0a-4eae-b3c1-bd47dba8c979
+
+	measure 'Noches por reserva' = DIVIDE ( CALCULATE ( SUM ( 'bi reservation_monthly'[nights] ), 'bi reservation_monthly'[stay_outcome] = "stay", REMOVEFILTERS ( Calendario ), TREATAS ( VALUES ( Calendario[Inicio de mes] ), 'bi reservation_monthly'[check_in_month] ) ), [Reservas (estadías)] )
+		formatString: 0.0
+		displayFolder: Reservas
+		lineageTag: 7e6cc0be-8da9-4e92-b626-a7c1730ca280
+
+	/// Ingreso de alojamiento promedio por estadía, en la moneda y cotización elegidas.
+	measure 'Precio promedio por reserva' = IF ( [_Montos mezclados], BLANK (), DIVIDE ( CALCULATE ( [_Ingreso reservas], 'bi reservation_monthly'[stay_outcome] = "stay", REMOVEFILTERS ( Calendario ), TREATAS ( VALUES ( Calendario[Inicio de mes] ), 'bi reservation_monthly'[check_in_month] ) ), [Reservas (estadías)] ) )
+		formatString: #,0
+		displayFolder: Reservas
+		lineageTag: e956ca7c-d4bb-4d5e-b869-2e5c5b096eac
+
+	/// Canceladas sobre todas las reservas, por mes de check-in.
+	measure 'Cancelaciones %' = DIVIDE ( CALCULATE ( SUM ( 'bi reservation_monthly'[reservations] ), 'bi reservation_monthly'[stay_outcome] = "cancelled", REMOVEFILTERS ( Calendario ), TREATAS ( VALUES ( Calendario[Inicio de mes] ), 'bi reservation_monthly'[check_in_month] ) ), [Reservas (todas)] )
+		formatString: 0.0%
+		displayFolder: Reservas
+		lineageTag: d2712a94-20c3-4752-b9d6-1362de19b93b
+
+	measure 'No-show %' = DIVIDE ( CALCULATE ( SUM ( 'bi reservation_monthly'[reservations] ), 'bi reservation_monthly'[stay_outcome] = "no_show", REMOVEFILTERS ( Calendario ), TREATAS ( VALUES ( Calendario[Inicio de mes] ), 'bi reservation_monthly'[check_in_month] ) ), [Reservas (todas)] )
+		formatString: 0.0%
+		displayFolder: Reservas
+		lineageTag: 13ae78c8-16b1-4c54-b3c3-edcff77660bd
+
+	/// "year" si el filtro de fechas cubre años completos; si no, "month". Elige el nivel de bi guest_mix.
+	measure '_Nivel huéspedes' = VAR _min = MIN ( Calendario[Fecha] ) VAR _max = MAX ( Calendario[Fecha] ) RETURN IF ( _min = DATE ( YEAR ( _min ), 1, 1 ) && _max = DATE ( YEAR ( _max ), 12, 31 ), "year", "month" )
+		isHidden
+		displayFolder: Huéspedes
+		lineageTag: 6106b0e8-e8c1-49cd-9c91-79df443cddb7
+
+	/// Reservas por nacionalidad. Con años completos muestra el detalle anual; con meses, el mensual
+	/// (los países con menos de 5 reservas se suman en "Otros").
+	measure 'Reservas por país' = IF ( [_Nivel huéspedes] = "year", CALCULATE ( SUM ( 'bi guest_mix'[reservations_count] ), 'bi guest_mix'[dimension] = "country", 'bi guest_mix'[period_type] = "year", REMOVEFILTERS ( Calendario ), TREATAS ( VALUES ( Calendario[Inicio de año] ), 'bi guest_mix'[period_start] ) ), CALCULATE ( SUM ( 'bi guest_mix'[reservations_count] ), 'bi guest_mix'[dimension] = "country", 'bi guest_mix'[period_type] = "month", REMOVEFILTERS ( Calendario ), TREATAS ( VALUES ( Calendario[Inicio de mes] ), 'bi guest_mix'[period_start] ) ) )
+		formatString: #,0
+		displayFolder: Huéspedes
+		lineageTag: 18bf0da8-6246-498b-a800-d1f1cc87441c
+
+	measure 'Reservas por edad' = IF ( [_Nivel huéspedes] = "year", CALCULATE ( SUM ( 'bi guest_mix'[reservations_count] ), 'bi guest_mix'[dimension] = "age_band", 'bi guest_mix'[period_type] = "year", REMOVEFILTERS ( Calendario ), TREATAS ( VALUES ( Calendario[Inicio de año] ), 'bi guest_mix'[period_start] ) ), CALCULATE ( SUM ( 'bi guest_mix'[reservations_count] ), 'bi guest_mix'[dimension] = "age_band", 'bi guest_mix'[period_type] = "month", REMOVEFILTERS ( Calendario ), TREATAS ( VALUES ( Calendario[Inicio de mes] ), 'bi guest_mix'[period_start] ) ) )
+		formatString: #,0
+		displayFolder: Huéspedes
+		lineageTag: 705ced1a-b135-4aeb-8140-d044398e235f
+
+	measure '% de reservas por país' = DIVIDE ( [Reservas por país], CALCULATE ( [Reservas por país], REMOVEFILTERS ( 'bi guest_mix'[Categoría], 'bi guest_mix'[sort_order] ) ) )
+		formatString: 0.0%
+		displayFolder: Huéspedes
+		lineageTag: 45129f92-6678-458b-be3e-32881f68cf0b
+
+	/// Tarifa promedio por noche vendida en cada canal.
+	measure 'ADR por canal' = DIVIDE ( [Ingreso alojamiento (canal)], [Noches vendidas (canal)] )
+		formatString: #,0
+		displayFolder: Canales
+		lineageTag: 3d5dca74-93bf-42e3-9da8-59c5c14b5d3e
+
+	measure 'Comisión % (canal)' = DIVIDE ( [Comisiones (canal)], [Ingreso alojamiento (canal)] )
+		formatString: 0.0%
+		displayFolder: Canales
+		lineageTag: 35bba05d-310f-49e7-a6b0-0bdac1709bc7
+
+	measure 'Ingreso neto (canal)' = [Ingreso alojamiento (canal)] - [Comisiones (canal)]
+		formatString: #,0
+		displayFolder: Canales
+		lineageTag: 8d7ee3e1-aa4f-4b2c-97bd-f76120c025c2
+
+	/// 1 o 2 según el filtro "Moneda". Sin una sola moneda elegida, Moneda 1 (la de por defecto del cliente).
+	measure '_Moneda elegida' = IF ( HASONEVALUE ( 'bi report_currency'[currency_slot] ), VALUES ( 'bi report_currency'[currency_slot] ), 1 )
+		formatString: 0
+		isHidden
+		displayFolder: Moneda
+		lineageTag: 6a1d3e55-2b7c-4f90-a1e3-0c9d8b7a6f01
+
+	/// Verdadero si el filtro "Cotización" pide la cotización de hoy. Por defecto, la de cada noche.
+	measure '_Cotización de hoy' = SELECTEDVALUE ( 'Cotización'[Código], "stay" ) = "today"
+		isHidden
+		displayFolder: Moneda
+		lineageTag: 6a1d3e55-2b7c-4f90-a1e3-0c9d8b7a6f02
+
+	/// Verdadero si la selección junta clientes con distintas monedas en el mismo slot (solo pasa sin el rol
+	/// Cliente, por ejemplo en Power BI Desktop): los montos quedan en blanco para no sumar monedas distintas.
+	measure '_Montos mezclados' =
+			VAR _s = [_Moneda elegida]
+			RETURN CALCULATE ( DISTINCTCOUNT ( 'bi report_currency'[Moneda] ), 'bi report_currency'[currency_slot] = _s ) > 1
+		isHidden
+		displayFolder: Moneda
+		lineageTag: 6a1d3e55-2b7c-4f90-a1e3-0c9d8b7a6f03
+
+	/// Texto para mostrar en el tablero: moneda y cotización usadas.
+	measure 'Moneda y cotización' =
+			VAR _moneda = [Moneda mostrada]
+			VAR _cotizacion = IF ( [_Cotización de hoy], "dólar oficial de hoy", "dólar oficial de cada noche" )
+			RETURN "Montos en " & _moneda & " · " & _cotizacion
+		displayFolder: Moneda
+		lineageTag: 6a1d3e55-2b7c-4f90-a1e3-0c9d8b7a6f04
+
+	/// Ingreso de alojamiento de bi reservation_monthly en la moneda y cotización elegidas (sin filtros de fecha).
+	measure '_Ingreso reservas' =
+			VAR _s = [_Moneda elegida]
+			VAR _hoy = [_Cotización de hoy]
+			RETURN SWITCH ( TRUE (),
+				_s = 1 && NOT _hoy, SUM ( 'bi reservation_monthly'[lodging_revenue_1] ),
+				_s = 1, SUM ( 'bi reservation_monthly'[lodging_revenue_1_today] ),
+				NOT _hoy, SUM ( 'bi reservation_monthly'[lodging_revenue_2] ),
+				SUM ( 'bi reservation_monthly'[lodging_revenue_2_today] ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Reservas
+		lineageTag: 6a1d3e55-2b7c-4f90-a1e3-0c9d8b7a6f05
+
+	column Columna
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3ee93f6c-8f17-4e78-9042-9346659eed15
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Columna]
+
+	partition Medidas = calculated
+		mode: import
+		source = ROW ( "Columna", 0 )
+

@@ -1,0 +1,75 @@
+table 'bi fx_rate_daily'
+	lineageTag: 66dc73bf-33c9-46c7-a64d-79ab06284d3f
+
+	column from_currency
+		dataType: string
+		lineageTag: b0a4e418-b657-4193-bdd6-1ad756c86851
+		summarizeBy: none
+		sourceColumn: from_currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column to_currency
+		dataType: string
+		lineageTag: b7a07228-2c67-4fad-86af-0e6b469c97e8
+		summarizeBy: none
+		sourceColumn: to_currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column rate_type_code
+		dataType: string
+		lineageTag: 0ec1d305-8ea0-4883-b199-9f62984e6438
+		summarizeBy: none
+		sourceColumn: rate_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column effective_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fc63dd01-0de6-42da-b8b1-4682fab4cc18
+		summarizeBy: none
+		sourceColumn: effective_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rate
+		dataType: double
+		lineageTag: 08451091-9edb-4a1c-a5b8-b4593c0fb982
+		summarizeBy: sum
+		sourceColumn: rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column source
+		dataType: string
+		lineageTag: 0af7de84-ebd2-49d4-b48f-be51c20375e0
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column quality_status
+		dataType: string
+		lineageTag: 144182d0-e3bc-43e6-93aa-e71052e4490b
+		summarizeBy: none
+		sourceColumn: quality_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi fx_rate_daily' = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    bi_fx_rate_daily = Origen{[Schema="bi",Item="fx_rate_daily"]}[Data]
+				in
+				    bi_fx_rate_daily
+
+	annotation PBI_ResultType = Table
+

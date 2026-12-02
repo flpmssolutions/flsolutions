@@ -1,0 +1,201 @@
+@page "{id:int}"
+@model FLSolutions.Portal.Pages.Cargas.MapeoModel
+@using FLSolutions.Core.Imports
+@{
+    var upload = Model.Upload;
+    var form = Model.Form;
+    ViewData["Title"] = "Formato del archivo";
+    ViewData["Section"] = "cargas";
+    var activeMappings = Model.Editor.Mappings.ToList();
+}
+
+<div class="page-head">
+    <div>
+        <p class="small"><a asp-page="Detalle" asp-route-id="@upload.UploadId">← @upload.FileName</a></p>
+        <h1>¿Qué es cada columna?</h1>
+        <p>Te propusimos una correspondencia por el nombre de las columnas. Revisala, mirá la vista previa y guardala: las próximas cargas con estas columnas se reconocen solas.</p>
+    </div>
+</div>
+
+@if (Model.Problem is not null)
+{
+    <p class="flash error" role="alert">@Model.Problem</p>
+}
+
+<form method="post" class="stack">
+    <section class="card stack">
+        <h2>Columnas</h2>
+        <div class="form-grid">
+            @foreach (var field in CanonicalFields.All)
+            {
+                var selected = form.Columns.GetValueOrDefault(field.Key);
+                <div class="field">
+                    <label for="col-@field.Key">@field.Label@(field.Required ? "" : " (opcional)")</label>
+                    <select id="col-@field.Key" name="Form.Columns[@field.Key]" required="@field.Required">
+                        <option value="">@(field.Required ? "Elegí una columna" : "No viene en el archivo")</option>
+                        @foreach (var header in Model.ImportableHeaders)
+                        {
+                            <option value="@header" selected="@(header == selected)">@header</option>
+                        }
+                    </select>
+                    <span class="hint">@field.Help</span>
+                </div>
+            }
+        </div>
+        @if (Model.Editor.PersonalColumns.Count > 0)
+        {
+            <div class="note">
+                <strong>No se importan:</strong> @string.Join(", ", Model.Editor.PersonalColumns).
+                Tienen datos personales de los huéspedes y no los guardamos.
+            </div>
+        }
+    </section>
+
+    <section class="card stack">
+        <h2>Cómo vienen los datos</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label for="dateFormat">Fechas</label>
+                <select id="dateFormat" name="Form.DateFormat">
+                    <option value="@MappingDefinition.DateDmy" selected="@(form.DateFormat == MappingDefinition.DateDmy)">Día/mes/año (31/12/2026)</option>
+                    <option value="@MappingDefinition.DateMdy" selected="@(form.DateFormat == MappingDefinition.DateMdy)">Mes/día/año (12/31/2026)</option>
+                    <option value="@MappingDefinition.DateYmd" selected="@(form.DateFormat == MappingDefinition.DateYmd)">Año-mes-día (2026-12-31)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="decimalSeparator">Decimales</label>
+                <select id="decimalSeparator" name="Form.DecimalSeparator">
+                    <option value="," selected="@(form.DecimalSeparator == ",")">Con coma (1.234,50)</option>
+                    <option value="." selected="@(form.DecimalSeparator == ".")">Con punto (1,234.50)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="defaultCurrency">Moneda si la fila no la trae</label>
+                <select id="defaultCurrency" name="Form.DefaultCurrency">
+                    <option value="">Ninguna (la trae el archivo)</option>
+                    @foreach (var currency in MapeoModel.Currencies)
+                    {
+                        <option value="@currency.Code" selected="@(currency.Code == form.DefaultCurrency)">@currency.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="defaultSource">Canal del archivo</label>
+                <select id="defaultSource" name="Form.DefaultSource">
+                    @foreach (var source in Model.Sources)
+                    {
+                        <option value="@source.Code" selected="@(source.Code == form.DefaultSource)">@source.Name</option>
+                    }
+                </select>
+                <span class="hint">Se usa en las filas que no dicen de qué canal son.</span>
+            </div>
+            <div class="field wide">
+                <label class="check">
+                    <input type="checkbox" name="Form.AmountsPerNight" value="true" checked="@form.AmountsPerNight" />
+                    <span>Alojamiento, descuentos, impuestos y comisión vienen por noche (no por toda la reserva)</span>
+                </label>
+                <input type="hidden" name="Form.AmountsPerNight" value="false" />
+            </div>
+        </div>
+    </section>
+
+    @if (form.StatusValues.Count > 0)
+    {
+        <section class="card stack">
+            <h2>Estados</h2>
+            <p class="muted">Cómo se llama cada estado en tu archivo y a cuál corresponde.</p>
+            <div class="form-grid">
+                @for (var i = 0; i < form.StatusValues.Count; i++)
+                {
+                    <div class="field">
+                        <label for="status-@i">«@form.StatusValues[i]»</label>
+                        <input type="hidden" name="Form.StatusValues[@i]" value="@form.StatusValues[i]" />
+                        <select id="status-@i" name="Form.StatusCodes[@i]">
+                            <option value="">Sin traducir (la fila se rechaza)</option>
+                            @foreach (var status in KnownValues.Statuses)
+                            {
+                                <option value="@status.Code" selected="@(status.Code == form.StatusCodes.ElementAtOrDefault(i))">@status.Name</option>
+                            }
+                        </select>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (form.ChannelValues.Count > 0)
+    {
+        <section class="card stack">
+            <h2>Canales</h2>
+            <div class="form-grid">
+                @for (var i = 0; i < form.ChannelValues.Count; i++)
+                {
+                    <div class="field">
+                        <label for="channel-@i">«@form.ChannelValues[i]»</label>
+                        <input type="hidden" name="Form.ChannelValues[@i]" value="@form.ChannelValues[i]" />
+                        <select id="channel-@i" name="Form.ChannelCodes[@i]">
+                            <option value="">El canal del archivo</option>
+                            @foreach (var source in Model.Sources)
+                            {
+                                <option value="@source.Code" selected="@(source.Code == form.ChannelCodes.ElementAtOrDefault(i))">@source.Name</option>
+                            }
+                        </select>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="card stack">
+        <div class="section-head">
+            <h2>Vista previa</h2>
+            <button type="submit" class="btn btn-secondary" asp-page-handler="Preview" formnovalidate>Actualizar vista previa</button>
+        </div>
+        @if (Model.Preview is { } preview)
+        {
+            @if (preview.Problems.Count > 0)
+            {
+                <ul class="alerts">
+                    @foreach (var problem in preview.Problems)
+                    {
+                        <li class="alert warning"><span>@problem</span></li>
+                    }
+                </ul>
+            }
+            <partial name="_PreviewTable" model="preview" />
+        }
+    </section>
+
+    <section class="card stack">
+        <h2>Guardar</h2>
+        <div class="stack">
+            <label class="check">
+                <input type="radio" name="Form.SaveMode" value="new" checked="@(form.SaveMode != "existing")" />
+                <span>Como formato nuevo, con el nombre</span>
+            </label>
+            <div class="field">
+                <label for="newName" class="visually-hidden">Nombre del formato</label>
+                <input type="text" id="newName" name="Form.NewName" maxlength="100" value="@form.NewName" placeholder="Por ejemplo: Export Airbnb" />
+            </div>
+            @if (activeMappings.Count > 0)
+            {
+                <label class="check">
+                    <input type="radio" name="Form.SaveMode" value="existing" checked="@(form.SaveMode == "existing")" />
+                    <span>Como versión nueva de un formato que ya tengo</span>
+                </label>
+                <div class="field">
+                    <label for="existingMapping" class="visually-hidden">Formato existente</label>
+                    <select id="existingMapping" name="Form.ExistingMappingId">
+                        @foreach (var mapping in activeMappings)
+                        {
+                            <option value="@mapping.ImportMappingId" selected="@(mapping.ImportMappingId == form.ExistingMappingId)">@mapping.Name@(mapping.IsActive ? "" : " (desactivado)")</option>
+                        }
+                    </select>
+                </div>
+            }
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" asp-page-handler="Save">Guardar formato y seguir</button>
+        </div>
+    </section>
+</form>
