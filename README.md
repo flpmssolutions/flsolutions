@@ -128,3 +128,6 @@ Notes: tSQLt requires CLR, so it runs only in development and CI, never on Azure
 
 **Franco Cárdenas** — Data Analyst & Developer (SQL Server, Power BI, C#), Buenos Aires.
 [LinkedIn](https://www.linkedin.com/in/francocardenas-dev)
+
+**Lucas Gomez** — DBA & Developer (SQL Server, Python, C#), Buenos Aires.
+
