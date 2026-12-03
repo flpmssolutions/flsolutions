@@ -27,7 +27,11 @@ BEGIN
         'subscription',
         CAST(i.[subscription_id] AS NVARCHAR(100)),
         (SELECT d.[status_code] AS [from_status], i.[status_code] AS [to_status],
-                d.[plan_id] AS [from_plan_id], i.[plan_id] AS [to_plan_id]
+                d.[plan_id] AS [from_plan_id], i.[plan_id] AS [to_plan_id],
+                -- portal-admin (D6): tambien unidades contratadas, fin de la prueba y nota interna.
+                d.[contracted_units] AS [from_contracted_units], i.[contracted_units] AS [to_contracted_units],
+                d.[trial_ends_on] AS [from_trial_ends_on], i.[trial_ends_on] AS [to_trial_ends_on],
+                d.[notes] AS [from_notes], i.[notes] AS [to_notes]
          FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES)
     FROM inserted AS i
     LEFT JOIN deleted AS d ON d.[subscription_id] = i.[subscription_id];

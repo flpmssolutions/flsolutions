@@ -6,10 +6,11 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace FLSolutions.Portal.Pages.Cuenta;
 
 /// <summary>Elegir con qué cliente trabajar, para usuarios que pertenecen a más de uno.</summary>
-public class ClienteModel(RequestContext ctx, ITenantAccessService access) : PageModel
+public class ClienteModel(RequestContext ctx, ITenantAccessService access, IPlatformAdminDirectory admins) : PageModel
 {
     public IReadOnlyList<TenantAccess> Tenants { get; private set; } = [];
     public int? CurrentTenantId => ctx.Tenant?.TenantId;
+    public bool IsPlatformAdmin => admins.IsAdmin(ctx.User?.Email);
 
     public async Task OnGetAsync(CancellationToken ct)
         => Tenants = await access.ListForUserAsync(ctx.User!.UserAccountId, ct);

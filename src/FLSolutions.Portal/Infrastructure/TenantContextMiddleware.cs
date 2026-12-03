@@ -43,8 +43,12 @@ public sealed class TenantContextMiddleware(RequestDelegate next)
         await next(context);
     }
 
-    /// <summary>Las páginas de cuenta y la de error funcionan sin un cliente elegido.</summary>
+    /// <summary>
+    /// Las páginas de cuenta, la de error y la administración interna (equipo de FL, que no pertenece a ningún
+    /// cliente) funcionan sin un cliente elegido.
+    /// </summary>
     private static bool RequiresTenant(PathString path)
         => !path.StartsWithSegments("/Cuenta", StringComparison.OrdinalIgnoreCase)
-           && !path.StartsWithSegments("/Error", StringComparison.OrdinalIgnoreCase);
+           && !path.StartsWithSegments("/Error", StringComparison.OrdinalIgnoreCase)
+           && !path.StartsWithSegments("/Admin", StringComparison.OrdinalIgnoreCase);
 }

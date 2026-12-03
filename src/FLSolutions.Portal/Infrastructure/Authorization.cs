@@ -8,6 +8,9 @@ public static class Policies
 {
     /// <summary>Solo el rol <c>admin</c> del cliente: configuración, usuarios y mapeos.</summary>
     public const string TenantAdmin = "TenantAdmin";
+
+    /// <summary>Equipo de FL (lista <c>Admin:Emails</c>): administración interna en /Admin.</summary>
+    public const string PlatformAdmin = "PlatformAdmin";
 }
 
 public sealed class TenantAdminRequirement : IAuthorizationRequirement;
@@ -34,9 +37,11 @@ public sealed class ReadOnlySubscriptionFilter(RequestContext requestContext) : 
     {
         var request = context.HttpContext.Request;
         var isWrite = !HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method);
-        var isAccountPage = request.Path.StartsWithSegments("/Cuenta", StringComparison.OrdinalIgnoreCase);
+        // La administración interna no trabaja dentro de un cliente: la suspensión del cliente elegido no la afecta.
+        var isExempt = request.Path.StartsWithSegments("/Cuenta", StringComparison.OrdinalIgnoreCase)
+                       || request.Path.StartsWithSegments("/Admin", StringComparison.OrdinalIgnoreCase);
 
-        if (isWrite && !isAccountPage && requestContext.Tenant?.IsSuspended == true)
+        if (isWrite && !isExempt && requestContext.Tenant?.IsSuspended == true)
         {
             context.Result = new RedirectToPageResult("/Cuenta/SoloLectura");
             return;

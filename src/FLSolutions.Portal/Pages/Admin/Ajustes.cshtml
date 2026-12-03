@@ -1,0 +1,53 @@
+@page
+@model FLSolutions.Portal.Pages.Admin.AjustesModel
+@using FLSolutions.Core.Admin
+@{
+    ViewData["Title"] = "Ajustes de la plataforma";
+    ViewData["Section"] = "admin";
+}
+
+<partial name="_AdminTabs" model="@("ajustes")" />
+
+<div class="page-head">
+    <div>
+        <h1>Ajustes de la plataforma</h1>
+        <p>Valen para todos los clientes y se aplican apenas se guardan.</p>
+    </div>
+</div>
+
+<ul class="rows">
+    @foreach (var (definition, value, description, updatedAt) in Model.Settings)
+    {
+        <li class="row">
+            @if (definition.Editable)
+            {
+                <form method="post" class="inline-form row-main">
+                    <input type="hidden" name="key" value="@definition.Key" />
+                    <div class="field setting-field">
+                        <label for="setting-@definition.Key">@definition.Label</label>
+                        @if (definition.Kind == SettingKind.Url)
+                        {
+                            <input type="url" id="setting-@definition.Key" name="value" maxlength="400" value="@value" placeholder="https://app.powerbi.com/…" />
+                        }
+                        else
+                        {
+                            <input type="number" id="setting-@definition.Key" name="value" min="@definition.Min" max="@definition.Max" required value="@value" />
+                        }
+                        <span class="hint">@description</span>
+                    </div>
+                    <button type="submit" class="btn btn-secondary">Guardar</button>
+                </form>
+            }
+            else
+            {
+                <div class="row-main">
+                    <span class="row-title">@definition.Label: @value</span>
+                    <span class="hint">@description No se cambia desde acá: es el umbral de privacidad de los huéspedes y la decisión vigente es no bajarlo.</span>
+                </div>
+            }
+            <span class="muted small">Cambiado el @Display.DateTime(updatedAt)</span>
+        </li>
+    }
+</ul>
+
+<partial name="_PlatformHistory" model="Model.History" />

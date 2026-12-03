@@ -1,0 +1,36 @@
+@page
+@model FLSolutions.Portal.Pages.Admin.IndexModel
+@using FLSolutions.Core.Admin
+@{
+    ViewData["Title"] = "Administración";
+    ViewData["Section"] = "admin";
+}
+
+<partial name="_AdminTabs" model="@("clientes")" />
+
+<div class="page-head">
+    <div>
+        <h1>Clientes</h1>
+        <p>Todos los clientes de la plataforma. Cada cambio queda auditado con tu usuario.</p>
+    </div>
+    <a class="btn btn-primary" asp-page="Cliente/Nuevo">Nuevo cliente</a>
+</div>
+
+@if (Model.Tenants.Count == 0)
+{
+    <p class="card">Todavía no hay clientes.</p>
+}
+<ul class="rows">
+    @foreach (var tenant in Model.Tenants)
+    {
+        <li class="row @(tenant.IsSuspended ? "inactive" : "")">
+            <div class="row-main">
+                <a class="row-title" asp-page="Cliente/Index" asp-route-id="@tenant.TenantId">@tenant.Name</a>
+                <span class="muted small">
+                    @(tenant.PlanName ?? "Sin plan") · @tenant.ActiveUnits @(tenant.ActiveUnits == 1 ? "unidad activa" : "unidades activas")@(tenant.UnitLimit is { } limit ? $" de {limit}" : "")@(tenant.SubscriptionStatus == SubscriptionStatuses.Trial && tenant.TrialEndsOn is { } trial ? $" · prueba hasta {trial:dd/MM/yyyy}" : "")
+                </span>
+            </div>
+            <span class="tag status-@(tenant.SubscriptionStatus switch { "suspended" => "with_errors", "trial" => "needs_review", "active" => "completed", _ => "cancelled" })">@SubscriptionStatuses.Name(tenant.SubscriptionStatus)</span>
+        </li>
+    }
+</ul>
