@@ -35,7 +35,7 @@
 
 ## 5. Integración y documentación
 
-- [ ] 5.1 Prueba manual de punta a punta en dev: descargar la plantilla, completarla, subirla como Ana, confirmar, ver la carga completada y los números nuevos en el inicio; subir un formato nuevo como Carla (member) y completarlo como Ana
+- [x] 5.1 Prueba manual de punta a punta en dev: descargar la plantilla, completarla, subirla como Ana, confirmar, ver la carga completada y los números nuevos en el inicio; subir un formato nuevo como Carla (member) y completarlo como Ana
 - [x] 5.2 `CLAUDE.md` (decisiones vigentes del portal: cargas, proceso en segundo plano, `Files:Root`, `BackgroundWork:*`) y entrada en `NOVEDADES.md`
 - [x] 5.3 `dotnet build FLSolutions.sln`, tSQLt y `dotnet test` en verde
 
