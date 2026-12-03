@@ -32,7 +32,7 @@
 
 ## 5. Integración y documentación
 
-- [ ] 5.1 Prueba manual de punta a punta en dev: entrar como soporte, crear un cliente con un plan nuevo, entrar como su administrador invitado, suspenderlo desde la administración y ver el portal en solo lectura, cargar la URL del tablero y ver el botón habilitado
+- [x] 5.1 Prueba manual de punta a punta en dev: entrar como soporte, crear un cliente con un plan nuevo, entrar como su administrador invitado, suspenderlo desde la administración y ver el portal en solo lectura, cargar la URL del tablero y ver el botón habilitado
 - [x] 5.2 `CLAUDE.md` (decisiones vigentes del portal: administración interna, `Admin:Emails`, auditoría de plataforma) y entrada en `NOVEDADES.md`
 - [x] 5.3 `dotnet build FLSolutions.sln`, tSQLt y `dotnet test` en verde
 
