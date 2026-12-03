@@ -1,0 +1,64 @@
+@page
+@model FLSolutions.Portal.Pages.Admin.PlanesModel
+@{
+    ViewData["Title"] = "Planes";
+    ViewData["Section"] = "admin";
+}
+
+<partial name="_AdminTabs" model="@("planes")" />
+
+<div class="page-head">
+    <div>
+        <h1>Planes</h1>
+        <p>Un plan desactivado deja de ofrecerse; los clientes que ya lo tienen lo conservan. Los planes no se borran.</p>
+    </div>
+</div>
+
+<ul class="rows">
+    @foreach (var plan in Model.Plans)
+    {
+        <li class="row @(plan.IsActive ? "" : "inactive")">
+            <form method="post" asp-page-handler="Save" class="inline-form row-main">
+                <input type="hidden" name="planId" value="@plan.PlanId" />
+                <div class="field">
+                    <label for="plan-name-@plan.PlanId">Nombre <span class="muted">(código @plan.PlanCode)</span></label>
+                    <input type="text" id="plan-name-@plan.PlanId" name="name" maxlength="100" required value="@plan.Name" />
+                </div>
+                <div class="field narrow-field">
+                    <label for="plan-max-@plan.PlanId">Tope unidades</label>
+                    <input type="number" id="plan-max-@plan.PlanId" name="maxUnits" min="1" max="10000" value="@plan.MaxUnits" />
+                </div>
+                <label class="check">
+                    <input type="checkbox" name="isActive" value="true" checked="@plan.IsActive" />
+                    <span>Activo</span>
+                </label>
+                <input type="hidden" name="isActive" value="false" />
+                <button type="submit" class="btn btn-secondary">Guardar</button>
+            </form>
+            <span class="muted small">@plan.Subscriptions @(plan.Subscriptions == 1 ? "cliente" : "clientes")</span>
+        </li>
+    }
+</ul>
+
+<section class="card stack">
+    <h2>Nuevo plan</h2>
+    <form method="post" asp-page-handler="Create" class="form-grid">
+        <div class="field">
+            <label for="planCode">Código (minúsculas, sin espacios; no se cambia después)</label>
+            <input type="text" id="planCode" name="planCode" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,29}" required placeholder="inicial" />
+        </div>
+        <div class="field">
+            <label for="name">Nombre</label>
+            <input type="text" id="name" name="name" maxlength="100" required placeholder="Inicial" />
+        </div>
+        <div class="field">
+            <label for="maxUnits">Tope de unidades (vacío = sin tope)</label>
+            <input type="number" id="maxUnits" name="maxUnits" min="1" max="10000" />
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Crear plan</button>
+        </div>
+    </form>
+</section>
+
+<partial name="_PlatformHistory" model="Model.History" />

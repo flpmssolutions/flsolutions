@@ -11,10 +11,15 @@ public sealed class PortalApp : WebApplicationFactory<Program>
 {
     public string EnvironmentName { get; init; } = "Development";
 
+    /// <summary>Configuración que pisa a la de prueba (por ejemplo, otra lista de administradores).</summary>
+    public Dictionary<string, string?> ExtraConfiguration { get; init; } = [];
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(EnvironmentName);
-        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(TestDb.PortalConfiguration()));
+        builder.ConfigureAppConfiguration((_, config) => config
+            .AddInMemoryCollection(TestDb.PortalConfiguration())
+            .AddInMemoryCollection(ExtraConfiguration));
     }
 
     /// <summary>Un navegador: guarda cookies y no sigue las redirecciones (así se pueden comprobar).</summary>

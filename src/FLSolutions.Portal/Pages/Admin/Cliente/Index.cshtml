@@ -1,0 +1,117 @@
+@page "{id:int}"
+@model FLSolutions.Portal.Pages.Admin.Cliente.IndexModel
+@using FLSolutions.Core.Admin
+@{
+    var t = Model.Tenant;
+    ViewData["Title"] = t.Name;
+    ViewData["Section"] = "admin";
+}
+
+<div class="page-head">
+    <div>
+        <p class="small"><a asp-page="/Admin/Index">← Clientes</a></p>
+        <h1>@t.Name</h1>
+        <p class="small">@t.CountryCode · moneda base @t.BaseCurrency · Moneda 1 @t.ReportCurrency1, Moneda 2 @t.ReportCurrency2 · alta el @Display.DateTime(t.CreatedAtUtc)</p>
+    </div>
+    <span class="tag status-@(t.SubscriptionStatus switch { "suspended" => "with_errors", "trial" => "needs_review", "active" => "completed", _ => "cancelled" })">@SubscriptionStatuses.Name(t.SubscriptionStatus)</span>
+</div>
+
+@if (t.SubscriptionId is null)
+{
+    <p class="flash error">Este cliente no tiene suscripción.</p>
+}
+else
+{
+    <section class="card stack">
+        <h2>Suscripción</h2>
+        <p class="muted small">
+            @t.ActiveUnits @(t.ActiveUnits == 1 ? "unidad activa" : "unidades activas")@(t.UnitLimit is { } limit ? $" de {limit}" : ", sin tope")
+            @if (t.UnitLimit is { } l && t.ActiveUnits > l) { <strong>· tiene más unidades activas que las contratadas: no puede agregar ni reactivar unidades.</strong> }
+            @if (t.SuspendedAtUtc is { } suspended) { <span>· suspendida desde el @Display.DateTime(suspended)</span> }
+        </p>
+        <form method="post" asp-page-handler="Subscription" class="form-grid">
+            <div class="field">
+                <label for="status">Estado</label>
+                <select id="status" name="status">
+                    @foreach (var s in SubscriptionStatuses.All)
+                    {
+                        <option value="@s.Code" selected="@(s.Code == t.SubscriptionStatus)">@s.Name</option>
+                    }
+                </select>
+                <span class="hint">Suspendida = el cliente ve sus datos pero no puede cargar archivos ni hacer cambios.</span>
+            </div>
+            <div class="field">
+                <label for="planId">Plan</label>
+                <select id="planId" name="planId">
+                    @foreach (var plan in Model.Plans)
+                    {
+                        <option value="@plan.PlanId" selected="@(plan.PlanId == t.PlanId)">@plan.Name@(plan.IsActive ? "" : " (desactivado)")@(plan.MaxUnits is { } max ? $" · hasta {max}" : "")</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="contractedUnits">Unidades contratadas (vacío = tope del plan)</label>
+                <input type="number" id="contractedUnits" name="contractedUnits" min="1" max="10000" value="@t.ContractedUnits" />
+            </div>
+            <div class="field">
+                <label for="trialEndsOn">Fin de la prueba</label>
+                <input type="date" id="trialEndsOn" name="trialEndsOn" value="@t.TrialEndsOn?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="field wide">
+                <label for="notes">Nota interna (no la ve el cliente)</label>
+                <input type="text" id="notes" name="notes" maxlength="500" value="@t.Notes" />
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Guardar suscripción</button>
+            </div>
+        </form>
+    </section>
+}
+
+<section class="stack">
+    <div class="section-head"><h2>Usuarios</h2></div>
+    <ul class="rows">
+        @foreach (var m in Model.Members)
+        {
+            <li class="row @(m.StatusCode == "active" ? "" : "inactive")">
+                <div class="row-main">
+                    <span class="row-title">@(m.DisplayName ?? m.Email)</span>
+                    <span class="muted small">@m.Email · @(m.RoleCode == "admin" ? "Administrador" : "Miembro")@(m.StatusCode == "active" ? "" : " · deshabilitado")@(m.LastLoginAtUtc is { } login ? $" · último ingreso {Display.DateTime(login)}" : " · invitación pendiente")</span>
+                </div>
+            </li>
+        }
+    </ul>
+</section>
+
+<section class="stack">
+    <div class="section-head">
+        <h2>Auditoría</h2>
+        <span class="muted">Últimos @Model.Events.Count eventos, del más reciente al más viejo.</span>
+    </div>
+    @if (Model.Events.Count == 0)
+    {
+        <p class="card">Sin eventos.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="preview audit">
+                <thead>
+                    <tr><th scope="col">Fecha</th><th scope="col">Quién</th><th scope="col">Acción</th><th scope="col">Recurso</th><th scope="col">Detalle</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Events)
+                    {
+                        <tr class="@(e.Result == "failure" ? "has-error" : "")">
+                            <td>@Display.DateTime(e.OccurredAtUtc)</td>
+                            <td>@(e.ActorEmail ?? e.ActorKind)</td>
+                            <td>@e.Action</td>
+                            <td>@e.ResourceType @e.ResourceId</td>
+                            <td class="details">@e.Details</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

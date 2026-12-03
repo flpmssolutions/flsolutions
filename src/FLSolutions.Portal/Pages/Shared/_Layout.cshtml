@@ -1,7 +1,9 @@
 ﻿@inject RequestContext Ctx
+@inject IPlatformAdminDirectory PlatformAdmins
 @{
     var tenant = Ctx.Tenant;
     var user = Ctx.User;
+    var isPlatformAdmin = PlatformAdmins.IsAdmin(user?.Email);
     var section = ViewData["Section"] as string;
     string Current(string name) => section == name ? "page" : "false";
 }
@@ -24,20 +26,27 @@
                 <span class="brand-name">Solutions</span>
             </a>
 
-            @if (tenant is not null)
+            @if (tenant is not null || isPlatformAdmin)
             {
                 <input type="checkbox" id="menu" class="nav-check" aria-label="Abrir o cerrar el menú" />
                 <label for="menu" class="nav-button" aria-hidden="true">Menú</label>
                 <nav class="nav" aria-label="Principal">
-                    <a asp-page="/Index" aria-current="@Current("inicio")">Inicio</a>
-                    <a asp-page="/Glosario" aria-current="@Current("glosario")">Indicadores</a>
-                    <a asp-page="/Cargas/Index" aria-current="@Current("cargas")">Cargas</a>
-                    @if (tenant.IsAdmin)
+                    @if (tenant is not null)
                     {
-                        <a asp-page="/Configuracion/Index" aria-current="@Current("propiedades")">Propiedades</a>
-                        <a asp-page="/Configuracion/Usuarios" aria-current="@Current("usuarios")">Usuarios</a>
+                        <a asp-page="/Index" aria-current="@Current("inicio")">Inicio</a>
+                        <a asp-page="/Glosario" aria-current="@Current("glosario")">Indicadores</a>
+                        <a asp-page="/Cargas/Index" aria-current="@Current("cargas")">Cargas</a>
+                        @if (tenant.IsAdmin)
+                        {
+                            <a asp-page="/Configuracion/Index" aria-current="@Current("propiedades")">Propiedades</a>
+                            <a asp-page="/Configuracion/Usuarios" aria-current="@Current("usuarios")">Usuarios</a>
+                        }
+                        <a asp-page="/Preferencias" aria-current="@Current("preferencias")">Preferencias</a>
                     }
-                    <a asp-page="/Preferencias" aria-current="@Current("preferencias")">Preferencias</a>
+                    @if (isPlatformAdmin)
+                    {
+                        <a asp-page="/Admin/Index" aria-current="@Current("admin")">Administración</a>
+                    }
                 </nav>
             }
 

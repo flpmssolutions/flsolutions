@@ -1,0 +1,125 @@
+@page
+@model FLSolutions.Portal.Pages.Admin.Cliente.NuevoModel
+@using FLSolutions.Core.Admin
+@using FLSolutions.Core.Config
+@{
+    ViewData["Title"] = "Nuevo cliente";
+    ViewData["Section"] = "admin";
+}
+
+<div class="page-head">
+    <div>
+        <p class="small"><a asp-page="/Admin/Index">← Clientes</a></p>
+        <h1>Nuevo cliente</h1>
+        <p>Se crean juntos el cliente, su suscripción y la invitación a su primer administrador.</p>
+    </div>
+</div>
+
+@if (Model.Problem is not null)
+{
+    <p class="flash error" role="alert">@Model.Problem</p>
+}
+
+@if (Model.ActivePlans.Count == 0)
+{
+    <p class="alert warning"><strong>No hay planes activos.</strong> <span>Creá uno en <a asp-page="/Admin/Planes">Planes</a> antes de dar de alta un cliente.</span></p>
+}
+
+<form method="post" class="stack">
+    <section class="card stack">
+        <h2>Cliente</h2>
+        <div class="form-grid">
+            <div class="field wide">
+                <label for="Name">Nombre</label>
+                <input type="text" id="Name" name="Name" maxlength="200" required value="@Model.Name" />
+            </div>
+            <div class="field">
+                <label for="CountryCode">País</label>
+                <select id="CountryCode" name="CountryCode">
+                    @foreach (var country in Model.Countries)
+                    {
+                        <option value="@country.Code" selected="@(country.Code == Model.CountryCode)">@country.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="BaseCurrency">Moneda base</label>
+                <select id="BaseCurrency" name="BaseCurrency">
+                    @foreach (var c in ConfigCatalog.Currencies)
+                    {
+                        <option value="@c.Code" selected="@(c.Code == Model.BaseCurrency)">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="ReportCurrency1">Moneda 1 (la que se ve al abrir el tablero)</label>
+                <select id="ReportCurrency1" name="ReportCurrency1">
+                    @foreach (var c in ConfigCatalog.Currencies)
+                    {
+                        <option value="@c.Code" selected="@(c.Code == Model.ReportCurrency1)">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="ReportCurrency2">Moneda 2</label>
+                <select id="ReportCurrency2" name="ReportCurrency2">
+                    @foreach (var c in ConfigCatalog.Currencies)
+                    {
+                        <option value="@c.Code" selected="@(c.Code == Model.ReportCurrency2)">@c.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <section class="card stack">
+        <h2>Suscripción</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label for="PlanId">Plan</label>
+                <select id="PlanId" name="PlanId" required>
+                    @foreach (var plan in Model.ActivePlans)
+                    {
+                        <option value="@plan.PlanId" selected="@(plan.PlanId == Model.PlanId)">@plan.Name@(plan.MaxUnits is { } max ? $" (hasta {max} unidades)" : "")</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="ContractedUnits">Unidades contratadas (vacío = tope del plan)</label>
+                <input type="number" id="ContractedUnits" name="ContractedUnits" min="1" max="10000" value="@Model.ContractedUnits" />
+            </div>
+            <div class="field">
+                <label for="Status">Empieza</label>
+                <select id="Status" name="Status">
+                    <option value="@SubscriptionStatuses.Trial" selected="@(Model.Status == SubscriptionStatuses.Trial)">En prueba</option>
+                    <option value="@SubscriptionStatuses.Active" selected="@(Model.Status == SubscriptionStatuses.Active)">Activa</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="TrialEndsOn">Fin de la prueba</label>
+                <input type="date" id="TrialEndsOn" name="TrialEndsOn" value="@Model.TrialEndsOn?.ToString("yyyy-MM-dd")" />
+                <span class="hint">Obligatoria si empieza en prueba.</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card stack">
+        <h2>Primer administrador</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label for="AdminEmail">Email</label>
+                <input type="email" id="AdminEmail" name="AdminEmail" maxlength="320" required value="@Model.AdminEmail" />
+                <span class="hint">Si ese email ya tiene cuenta (por ejemplo, en otro cliente), se usa la misma.</span>
+            </div>
+            <div class="field">
+                <label for="AdminName">Nombre (opcional)</label>
+                <input type="text" id="AdminName" name="AdminName" maxlength="200" value="@Model.AdminName" />
+            </div>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Crear cliente</button>
+        <a class="btn btn-secondary" asp-page="/Admin/Index">Cancelar</a>
+    </div>
+</form>

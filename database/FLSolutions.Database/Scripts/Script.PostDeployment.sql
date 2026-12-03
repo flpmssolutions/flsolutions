@@ -13,3 +13,6 @@ GO
 
 -- Datos sinteticos: el script se autoexcluye si DeployEnvironment no es 'dev'.
 :r .\Seed.DevData.sql
+
+-- Cuenta sintetica del equipo de FL para /admin: el script se autoexcluye si DeployEnvironment no es 'dev'.
+:r .\Seed.DevPlatformAdmin.sql

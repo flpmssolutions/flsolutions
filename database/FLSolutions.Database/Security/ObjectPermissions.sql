@@ -107,3 +107,20 @@ GRANT INSERT, UPDATE ON OBJECT::[ops].[subscription_plan]         TO [platform_a
 GO
 GRANT INSERT ON OBJECT::[ops].[audit_event]          TO [platform_admin];
 GO
+
+/*
+  Administracion interna (portal-admin):
+  - alta de clientes con su primer administrador (cuenta nueva o existente, y su membresia), D5;
+  - ajustes de la plataforma, D8;
+  - auditoria de plataforma: el rol agrega y lee; el portal y el job no la ven ni la tocan.
+*/
+GRANT INSERT ON OBJECT::[ops].[user_account]      TO [platform_admin];
+GO
+GRANT INSERT ON OBJECT::[ops].[tenant_membership] TO [platform_admin];
+GO
+GRANT UPDATE ON OBJECT::[ops].[platform_setting]  TO [platform_admin];
+GO
+GRANT INSERT ON OBJECT::[ops].[platform_audit_event] TO [platform_admin];
+GO
+DENY SELECT, INSERT, UPDATE, DELETE ON OBJECT::[ops].[platform_audit_event] TO [app_portal], [app_job], [powerbi_reader];
+GO

@@ -7,7 +7,11 @@
 <div class="narrow stack">
     <h1>¿Con qué cliente querés trabajar?</h1>
 
-    @if (Model.Tenants.Count == 0)
+    @if (Model.IsPlatformAdmin)
+    {
+        <p class="card">Sos parte del equipo de FL: <a asp-page="/Admin/Index">ir a la administración</a>.</p>
+    }
+    @if (Model.Tenants.Count == 0 && !Model.IsPlatformAdmin)
     {
         <p class="card">Tu usuario no tiene acceso activo a ningún cliente. Pedile a un administrador de tu cuenta que te vuelva a habilitar, o escribinos.</p>
     }

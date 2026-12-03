@@ -1,0 +1,34 @@
+@model IReadOnlyList<FLSolutions.Core.Admin.PlatformAuditRow>
+@* Historial de la auditoría de plataforma (ajustes o planes), del más reciente al más viejo. *@
+<section class="stack">
+    <div class="section-head">
+        <h2>Historial</h2>
+        <span class="muted">Cada cambio queda registrado y no se puede borrar.</span>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <p class="card">Todavía no hubo cambios.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="preview audit">
+                <thead>
+                    <tr><th scope="col">Fecha</th><th scope="col">Quién</th><th scope="col">Acción</th><th scope="col">Qué</th><th scope="col">Detalle</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td>@Display.DateTime(e.OccurredAtUtc)</td>
+                            <td>@(e.ActorEmail ?? e.ActorLogin)</td>
+                            <td>@e.Action</td>
+                            <td>@e.ResourceId</td>
+                            <td class="details">@e.Details</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

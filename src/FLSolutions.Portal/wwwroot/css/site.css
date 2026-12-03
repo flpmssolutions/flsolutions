@@ -265,3 +265,19 @@ input[type="file"] {
 .page > *, .stack > * { min-width: 0; }
 .upload-form .field { flex: 1 1 260px; min-width: 0; }
 .upload-form input[type="file"] { width: 100%; }
+
+/* ---------- Administración interna ---------- */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
+.admin-tabs a {
+  padding: 8px 14px; text-decoration: none; color: var(--ink-soft);
+  border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.admin-tabs a:hover { color: var(--ink); }
+.admin-tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--coral); }
+input[type="url"] {
+  font: inherit; color: var(--ink); background: var(--surface);
+  min-height: 42px; padding: 8px 10px; border: 1px solid #c9c9c9; border-radius: 8px; max-width: 100%;
+}
+.setting-field { flex: 1 1 280px; min-width: 0; }
+.setting-field input { width: 100%; }
+.preview.audit td.details { white-space: normal; min-width: 260px; max-width: 520px; overflow-wrap: anywhere; font-size: 0.8rem; color: var(--ink-soft); }

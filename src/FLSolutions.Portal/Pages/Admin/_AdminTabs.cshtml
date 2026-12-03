@@ -1,0 +1,7 @@
+@model string
+@* Pestañas de la administración interna. El modelo es la pestaña activa. *@
+<nav class="admin-tabs" aria-label="Administración">
+    <a asp-page="/Admin/Index" aria-current="@(Model == "clientes" ? "page" : "false")">Clientes</a>
+    <a asp-page="/Admin/Planes" aria-current="@(Model == "planes" ? "page" : "false")">Planes</a>
+    <a asp-page="/Admin/Ajustes" aria-current="@(Model == "ajustes" ? "page" : "false")">Ajustes</a>
+</nav>

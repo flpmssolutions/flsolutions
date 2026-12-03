@@ -16,6 +16,7 @@ public static class TestDb
     public const string Ana = "ana@tenant-a.test";
     public const string Bruno = "bruno@tenant-b.test";
     public const string Carla = "carla@multi.test";
+    public const string Soporte = "soporte@fl.test";
 
     public static string Server => Environment.GetEnvironmentVariable("FLS_TEST_SERVER") ?? @".\SQLEXPRESS";
     public static string Database => Environment.GetEnvironmentVariable("FLS_TEST_DATABASE") ?? "FLSolutions_Test";
@@ -81,6 +82,14 @@ public static class TestDb
 
         DELETE FROM ops.recalc_request;
 
+        /* Administración: clientes "TEST ..." creados por los tests, con su suscripción, membresías y auditoría. */
+        DECLARE @test_tenants TABLE (tenant_id INT PRIMARY KEY);
+        INSERT INTO @test_tenants SELECT tenant_id FROM ops.tenant WHERE name LIKE N'TEST %';
+        DELETE FROM ops.audit_event WHERE tenant_id IN (SELECT tenant_id FROM @test_tenants);
+        DELETE FROM ops.tenant_membership WHERE tenant_id IN (SELECT tenant_id FROM @test_tenants);
+        DELETE FROM ops.subscription WHERE tenant_id IN (SELECT tenant_id FROM @test_tenants);
+        DELETE FROM ops.tenant WHERE tenant_id IN (SELECT tenant_id FROM @test_tenants);
+
         /* Cargas de los tests (archivos "TEST..."), sus reservas ("TEST-...") y lo que calcularon para unidades TEST. */
         DECLARE @uploads TABLE (upload_id INT PRIMARY KEY);
         INSERT INTO @uploads SELECT upload_id FROM ops.upload_batch WHERE file_name LIKE N'TEST%';
@@ -144,6 +153,23 @@ public static class TestDb
 
         UPDATE ops.subscription SET contracted_units = 3, status_code = 'active' WHERE tenant_id = @a AND (contracted_units <> 3 OR status_code <> 'active');
         UPDATE ops.subscription SET contracted_units = 2, status_code = 'trial' WHERE tenant_id = @b AND (contracted_units <> 2 OR status_code <> 'trial');
+
+        /* Plan, nota, suspensión y fin de prueba que puede tocar la administración; después, los planes "test-...". */
+        DECLARE @pilot INT = (SELECT plan_id FROM ops.subscription_plan WHERE plan_code = 'pilot');
+        UPDATE ops.subscription SET plan_id = @pilot, notes = NULL, suspended_at_utc = NULL, trial_ends_on = NULL
+        WHERE tenant_id = @a AND (plan_id <> @pilot OR notes IS NOT NULL OR suspended_at_utc IS NOT NULL OR trial_ends_on IS NOT NULL);
+        UPDATE ops.subscription SET plan_id = @pilot, notes = NULL, suspended_at_utc = NULL, trial_ends_on = COALESCE(trial_ends_on, DATEADD(DAY, 30, started_on))
+        WHERE tenant_id = @b AND (plan_id <> @pilot OR notes IS NOT NULL OR suspended_at_utc IS NOT NULL OR trial_ends_on IS NULL);
+        DELETE FROM ops.subscription_plan WHERE plan_code LIKE 'test-%';
+        UPDATE ops.subscription_plan SET is_active = 1, name = N'Piloto', max_units = 10 WHERE plan_code = 'pilot' AND (is_active = 0 OR name <> N'Piloto' OR max_units <> 10);
+
+        /* Ajustes de la plataforma que se editan desde la administración (valores del seed). */
+        UPDATE s SET s.setting_value = v.value
+        FROM ops.platform_setting AS s
+        INNER JOIN (VALUES ('powerbi_report_url', N''), ('alert_days_without_upload', N'7'),
+                           ('alert_estimated_nights_pct', N'30'), ('alert_unit_idle_days', N'60')) AS v (setting_key, value)
+            ON v.setting_key = s.setting_key
+        WHERE s.setting_value <> v.value;
         UPDATE ops.tenant SET report_currency_1 = 'ARS', report_currency_2 = 'USD'
         WHERE tenant_id IN (@a, @b) AND (report_currency_1 <> 'ARS' OR report_currency_2 <> 'USD');
 

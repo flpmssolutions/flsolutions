@@ -65,6 +65,13 @@ public static class DbSessionFactoryExtensions
     /// <summary>Conexión de administración interna: ve todos los clientes. Cada acción debe auditarse.</summary>
     public static Task<DbSession> OpenAdminAsync(this IDbSessionFactory factory, CancellationToken ct = default)
         => factory.OpenAsync(DbRole.Admin, null, null, ct);
+
+    /// <summary>
+    /// Conexión de administración interna con el usuario de FL en la sesión (sin cliente): los triggers de auditoría
+    /// registran quién hizo cada cambio.
+    /// </summary>
+    public static Task<DbSession> OpenAdminAsync(this IDbSessionFactory factory, int userAccountId, CancellationToken ct = default)
+        => factory.OpenAsync(DbRole.Admin, userAccountId, null, ct);
 }
 
 public sealed class DbSessionFactory(IOptions<DatabaseOptions> options) : IDbSessionFactory

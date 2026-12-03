@@ -33,8 +33,14 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy(Policies.TenantAdmin, policy => policy
         .RequireAuthenticatedUser()
         .AddRequirements(new TenantAdminRequirement()));
+    options.AddPolicy(Policies.PlatformAdmin, policy => policy
+        .RequireAuthenticatedUser()
+        .AddRequirements(new PlatformAdminRequirement()));
 });
 builder.Services.AddScoped<IAuthorizationHandler, TenantAdminHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, PlatformAdminHandler>();
+builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection(AdminOptions.SectionName));
+builder.Services.AddSingleton<IPlatformAdminDirectory, PlatformAdminDirectory>();
 
 builder.Services
     .AddRazorPages(options =>
@@ -45,6 +51,8 @@ builder.Services
         options.Conventions.AuthorizeFolder("/Configuracion", Policies.TenantAdmin);
         // Cargas: todos suben y confirman; definir el formato de un archivo es de administradores.
         options.Conventions.AuthorizePage("/Cargas/Mapeo", Policies.TenantAdmin);
+        // Administración interna: solo el equipo de FL (Admin:Emails).
+        options.Conventions.AuthorizeFolder("/Admin", Policies.PlatformAdmin);
     })
     .AddMvcOptions(options => options.Filters.Add<ReadOnlySubscriptionFilter>());
 

@@ -13,7 +13,7 @@ BEGIN
       AND s.name + '.' + t.name NOT IN (
             -- Tablas globales (spec tenant-isolation)
             'ops.upload_status', 'ops.upload_error_code', 'ops.source_system', 'ops.membership_role', 'ops.subscription_status',
-            'ops.subscription_plan', 'ops.platform_setting', 'ops.prompt_template', 'ops.user_account',
+            'ops.subscription_plan', 'ops.platform_setting', 'ops.platform_audit_event', 'ops.prompt_template', 'ops.user_account',
             'analytics.reservation_status', 'analytics.availability_status', 'analytics.fx_rate_type', 'analytics.age_band',
             'analytics.fx_rate_daily', 'analytics.country')
       AND NOT EXISTS (SELECT 1 FROM sys.columns AS c

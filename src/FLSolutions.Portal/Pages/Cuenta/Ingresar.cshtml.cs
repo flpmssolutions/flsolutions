@@ -38,6 +38,10 @@ public class IngresarModel(ITenantAccessService access, IServiceProvider service
         var tenants = await access.ListForUserAsync(user.UserAccountId, ct);
         await PortalClaims.SignInAsync(HttpContext, user, tenants.Count == 1 ? tenants[0].TenantId : null);
         await access.RecordLoginAsync(user.UserAccountId, ct);
+
+        // El equipo de FL no pertenece a ningún cliente: entra directo a la administración interna.
+        if (tenants.Count == 0 && ReturnUrl is null && services.GetRequiredService<IPlatformAdminDirectory>().IsAdmin(user.Email))
+            return LocalRedirect("/Admin");
         return LocalRedirect(SafeReturnUrl());
     }
 

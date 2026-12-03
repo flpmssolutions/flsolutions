@@ -1,3 +1,4 @@
+using FLSolutions.Core.Admin;
 using FLSolutions.Core.Background;
 using FLSolutions.Core.Config;
 using FLSolutions.Core.Data;
@@ -32,6 +33,12 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IFileStore, LocalFileStore>();
         services.AddSingleton<IUploadService, UploadService>();
         services.AddSingleton<IMappingService, MappingService>();
+
+        // Administración interna (equipo de FL): DbRole.Admin con el usuario en la sesión.
+        services.AddSingleton<ITenantAdminService, TenantAdminService>();
+        services.AddSingleton<IPlanAdminService, PlanAdminService>();
+        services.AddSingleton<ISettingsAdminService, SettingsAdminService>();
+        services.AddSingleton<IAuditQueryService, AuditQueryService>();
 
         // Proceso en segundo plano: el servicio solo trabaja si BackgroundWork:Enabled está encendido (dev).
         services.Configure<BackgroundWorkOptions>(configuration.GetSection(BackgroundWorkOptions.SectionName));
